@@ -38,19 +38,25 @@ function CoordinateApp() {
   };
 
   return (
-    <div className="mx-auto">
-      <div className="flex flex-col gap-6">
+    <div className="max-h-screen mx-auto grid grid-cols-[1fr_3fr]">
+      <div className="flex flex-col h-full">
         <ControlPanel setPhysicsState={setState} physicsState={physicsState} />
-        <div className="border rounded-2xl">
-          <CanvasStage
+        <div className="flex-1">
+          <VariablePanel
             physicsState={physicsState}
             setPhysicsState={setState}
-            setStats={setPhysicsStats}
           />
         </div>
+      </div>
+      <div className="relative">
+        <div className="absolute z-2 right-2 top-2">
         <InformationPanel stats={physicsStats} />
-
-        <VariablePanel physicsState={physicsState} setPhysicsState={setState} />
+        </div>
+        <CanvasStage
+          physicsState={physicsState}
+          setPhysicsState={setState}
+          setStats={setPhysicsStats}
+        />
       </div>
     </div>
   );

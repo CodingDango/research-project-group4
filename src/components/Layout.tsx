@@ -3,7 +3,7 @@ import AppHeader from "./AppHeader";
 
 const AppLayout = () => {
   return (
-    <div className="bg-background text-foreground min-h-screen ">
+    <div className="bg-background text-foreground max-h-screen ">
       <AppHeader />
       <main>
         <Outlet />

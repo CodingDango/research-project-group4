@@ -10,9 +10,9 @@ const InformationPanel = ({ stats }: { stats: PhysicsStats }) => {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-4">
       {/* Distance / Range */}
-      <Card className="rounded-xl p-4 text-center gap-1">
+      <Card className="rounded-none rounded-tl-xl rounded-bl-xl bg-border  p-4 text-center gap-1">
         <span className="block text-xs font-medium text-muted-foreground uppercase">
           Range
         </span>
@@ -25,7 +25,7 @@ const InformationPanel = ({ stats }: { stats: PhysicsStats }) => {
       </Card>
 
       {/* Max Height */}
-      <Card className="rounded-xl p-4 text-center gap-1">
+      <Card className="bg-border rounded-none p-4 text-center gap-1">
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
           Max Height
         </span>
@@ -38,7 +38,7 @@ const InformationPanel = ({ stats }: { stats: PhysicsStats }) => {
       </Card>
 
       {/* Flight Time */}
-      <Card className="rounded-xl p-4 text-center gap-1">
+      <Card className="bg-border rounded-none p-4 text-center gap-1">
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
           Total Flight Time
         </span>
@@ -51,7 +51,7 @@ const InformationPanel = ({ stats }: { stats: PhysicsStats }) => {
       </Card>
 
       {/* Velocity */}
-      <Card className="rounded-xl p-4 text-center gap-1">
+      <Card className="bg-border rounded-none rounded-tr-xl rounded-br-xl p-4 text-center gap-1">
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
           Velocity
         </span>
