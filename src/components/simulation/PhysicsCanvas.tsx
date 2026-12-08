@@ -31,24 +31,26 @@ function PhysicsCanvas({
   }, [theme]);
 
   useEffect(() => {
-    const container = renderRef.current!;
+    const container = renderRef.current;
     if (!container) return;
     container.innerHTML = "";
 
     let scene: SimulationScene;
+    let p5Instance: p5;
 
     const sketch = (p: p5) => {
+      p5Instance = p;
+
       p.setup = () => {
         scene = new SimulationScene(p, stateRef.current);
         simulationRef.current = scene;
-        const { w, h } = scene.updateDimensions(container.clientWidth);
+
+        const width = container.clientWidth || window.innerWidth;
+        const height = container.clientHeight || window.innerHeight;
+
+        const { w, h } = scene.updateDimensions(width, height);
         p.createCanvas(w, h);
         p.angleMode(p.DEGREES);
-      };
-
-      p.windowResized = () => {
-        const { w, h } = scene.updateDimensions(container.clientWidth);
-        p.resizeCanvas(w, h);
       };
 
       p.draw = () => {
@@ -56,22 +58,37 @@ function PhysicsCanvas({
         scene.update(dt, stateRef.current, setStatsRef.current);
         scene.render(stateRef.current);
       };
-
-      p.mousePressed = () => {
-        // if (event && (event.target as HTMLElement)?.tagName !== "CANVAS") {
-        //   return;
-        // }
-      };
     };
 
     const instance = new p5(sketch, container);
+
+    // ResizeObserver watches the actual container div dimensions
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0 && scene && p5Instance) {
+          const { w, h } = scene.updateDimensions(width, height);
+          p5Instance.resizeCanvas(w, h);
+        }
+      }
+    });
+
+    resizeObserver.observe(container);
+
     return () => {
+      resizeObserver.disconnect();
       instance.remove();
       container.innerHTML = "";
     };
   }, []);
 
-  return <div ref={renderRef} className="w-full select-none touch-none" />;
+  return (
+    // [&>canvas]:block prevents the 4px baseline inline gap
+    <div
+      ref={renderRef}
+      className="w-full h-full select-none touch-none overflow-hidden [&>canvas]:block"
+    />
+  );
 }
 
 export default PhysicsCanvas;

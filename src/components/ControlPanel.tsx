@@ -46,10 +46,10 @@ const ControlPanel = ({
   };
 
   return (
-    <Card>
-      <CardContent className="grid sm:grid-cols-12 gap-2">
+    <Card className="rounded-none border-0">
+      <CardContent className="grid sm:flex gap-2">
         <Button
-          className={"col-span-2 w-full h-10 sm:h-12 rounded-2xl font-semibold"}
+          className={"flex-3 col-span-2 w-full h-10 sm:h-12 rounded-2xl font-semibold"}
           variant={"default"}
           onClick={handleLaunch}
           disabled={isLaunchDisabled}
@@ -57,14 +57,14 @@ const ControlPanel = ({
           Launch
         </Button>
         <Button
-          className={" w-full h-10 sm:h-12 rounded-2xl"}
+          className={"flex-1 h-10 sm:h-12 rounded-2xl"}
           variant={"secondary"}
           onClick={handlePause}
         >
           {physicsState["isPaused"] ? <FaPlay /> : <FaPause />}
         </Button>
         <Button
-          className={"w-full h-10 sm:h-12 rounded-2xl"}
+          className={"flex-1 h-10 sm:h-12 rounded-2xl"}
           onClick={handleReset}
           variant={"secondary"}
         >
@@ -72,21 +72,27 @@ const ControlPanel = ({
         </Button>
 
         <Button
-          className={"col-start-1 sm:col-start-9 w-full h-10 sm:h-12 row-start-2 row-end-2  sm:row-start-1 sm:row-end-1  rounded-2xl"}
+          className={
+            "col-start-1 sm:col-start-9 flex-1 h-10 sm:h-12 row-start-2 row-end-2  sm:row-start-1 sm:row-end-1  rounded-2xl"
+          }
           onClick={() => handleZoom("increase")}
           variant={"secondary"}
         >
           <ZoomIn />
         </Button>
         <Button
-          className={"col-start-2 sm:col-start-10 w-full h-10 sm:h-12 row-start-2 row-end-2 sm:row-start-1 sm:row-end-1  rounded-2xl"}
+          className={
+            "col-start-2 sm:col-start-10 flex-1 h-10 sm:h-12 row-start-2 row-end-2 sm:row-start-1 sm:row-end-1  rounded-2xl"
+          }
           onClick={() => handleZoom("decrease")}
           variant={"secondary"}
         >
           <ZoomOut className="scale-1.5!" />
         </Button>
         <Button
-          className={"col-start-3 sm:col-start-11 col-span-2 w-full h-10 sm:h-12 row-start-2 row-end-2 sm:row-start-1 sm:row-end-1  rounded-2xl"}
+          className={
+            "col-span-2 sm:col-span-3 col-start-3 sm:col-start-10 flex-1 h-10 sm:h-12 row-start-2 row-end-2 sm:row-start-1 sm:row-end-1 rounded-2xl"
+          }
           onClick={handleResetCamera}
           variant={"secondary"}
         >
