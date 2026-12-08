@@ -48,7 +48,6 @@ function PhysicsCanvas({
         const width = container.clientWidth || window.innerWidth;
         const height = container.clientHeight || window.innerHeight;
 
-        // Pass both width and height to your scene if it supports it
         const { w, h } = scene.updateDimensions(width, height);
         p.createCanvas(w, h);
         p.angleMode(p.DEGREES);

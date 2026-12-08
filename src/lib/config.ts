@@ -33,7 +33,7 @@ export const CONFIG = {
       badgeBg: "#202020",
       badgeOutline: "#484848",
       badgeSecondaryText: "#df6035",
-      gridBg: "#202020",
+      gridBg: "oklch(0.2178 0 0)",
       gridLines: "#2a2a2a",
       gridAxis: "#7a787a",
       hudText: "#FFF",
@@ -41,7 +41,7 @@ export const CONFIG = {
       pointOutline: "#df6035",
     } as ThemeColors,
     light: {
-      gridBg: "#ffffff",
+      gridBg: "oklch(0.9383 0.0042 236.4993)",
       gridLine: "#999999",
       gridAxis: "#161616",
       ball: "#df6035",
