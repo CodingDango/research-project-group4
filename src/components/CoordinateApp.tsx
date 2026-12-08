@@ -10,7 +10,7 @@ import InformationPanel from "./InformationPanel";
 import CanvasStage from "./CanvasStage";
 import VariablePanel from "./VariablePanel";
 import ControlPanel from "./ControlPanel";
-import { ScrollArea, ScrollBar } from "./ui/scroll-area";
+import { ScrollArea } from "./ui/scroll-area";
 
 function CoordinateApp() {
   const [physicsState, setPhysicsState] = useState<PhysicsState>({
@@ -67,7 +67,7 @@ function CoordinateApp() {
         </div>
       </ScrollArea>
 
-      <div className="-order-1 xl:order-1 relative h-full w-full min-h-[400px] min-w-0 overflow-hidden">
+      <div className="-order-1 xl:order-1 relative h-full w-full min-h-100 min-w-0 overflow-hidden">
         <div className="absolute z-2 right-2 top-2 pointer-events-auto">
           <InformationPanel stats={physicsStats} />
         </div>
