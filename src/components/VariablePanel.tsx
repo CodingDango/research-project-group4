@@ -15,7 +15,7 @@ const VariablePanel = ({
   setPhysicsState: PhysicsStateSetter;
 }) => {
   return (
-    <Card className="h-full">
+    <Card className="h-full rounded-none border-0">
       <CardContent>
         <div className="flex flex-col gap-12">
           <div className="flex flex-col gap-4">

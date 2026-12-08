@@ -10,7 +10,7 @@ const InformationPanel = ({ stats }: { stats: PhysicsStats }) => {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4">
+    <div className="grid grid-cols-2 sm:grid-cols-4 select-none">
       {/* Distance / Range */}
       <Card className="rounded-none rounded-tl-xl rounded-bl-xl bg-border  p-4 text-center gap-1">
         <span className="block text-xs font-medium text-muted-foreground uppercase">

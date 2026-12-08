@@ -223,12 +223,12 @@ export class SimulationScene {
     }
   }
 
-  public updateDimensions(w: number) {
+  public updateDimensions(w: number, h: number) {
     const isMobile = w < 600;
-    const aspect = isMobile ? 4 / 3 : 16 / 10;
     this.virtualW = isMobile ? 400 : 750;
     this.scale = w / this.virtualW;
-    return { w, h: Math.round(w / aspect) };
+
+    return { w, h };
   }
 
   private setupCamera() {

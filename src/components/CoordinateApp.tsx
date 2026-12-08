@@ -38,20 +38,29 @@ function CoordinateApp() {
   };
 
   return (
-    <div className="max-h-screen mx-auto grid grid-cols-[1fr_3fr]">
-      <div className="flex flex-col h-full">
-        <ControlPanel setPhysicsState={setState} physicsState={physicsState} />
-        <div className="flex-1">
+    <div className="h-full w-full grid grid-cols-[3fr_4fr] sm:grid-cols-1 lg:grid-cols-[1fr_3fr] min-h-0 min-w-0 overflow-hidden">
+
+      <div className="flex flex-col h-full min-h-0 min-w-0 overflow-y-auto border-r">
+        <div className="border-b">
+          <ControlPanel
+            setPhysicsState={setState}
+            physicsState={physicsState}
+          />
+        </div>
+        <div className="flex-1 min-h-0">
           <VariablePanel
             physicsState={physicsState}
             setPhysicsState={setState}
           />
         </div>
       </div>
-      <div className="relative">
-        <div className="absolute z-2 right-2 top-2">
-        <InformationPanel stats={physicsStats} />
+
+      <div className="relative h-full w-full min-h-0 min-w-0 overflow-hidden">
+
+        <div className="absolute z-2 right-2 top-2 pointer-events-auto">
+          <InformationPanel stats={physicsStats} />
         </div>
+
         <CanvasStage
           physicsState={physicsState}
           setPhysicsState={setState}

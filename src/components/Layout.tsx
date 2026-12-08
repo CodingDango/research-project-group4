@@ -3,9 +3,12 @@ import AppHeader from "./AppHeader";
 
 const AppLayout = () => {
   return (
-    <div className="bg-background text-foreground max-h-screen ">
-      <AppHeader />
-      <main>
+    <div className="h-dvh w-screen overflow-hidden flex flex-col bg-background text-foreground ">
+      <div className="flex-none">
+        <AppHeader />
+      </div>
+
+      <main className="flex-1 min-h-0 w-full">
         <Outlet />
       </main>
     </div>

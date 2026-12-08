@@ -17,7 +17,7 @@ const CanvasStage = ({
 
 
   return (
-    <div className="rounded-2xl overflow-hidden relative">
+    <div className="overflow-hidden w-full h-full relative">
       <PhysicsCanvas key={'coordinate'} physicsState={physicsState} setStats={setStats}/>
       {physicsState["isPaused"] && (
         <div className="absolute inset-0 bg-black/50"></div>

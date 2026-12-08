@@ -46,7 +46,7 @@ const ControlPanel = ({
   };
 
   return (
-    <Card>
+    <Card className="rounded-none border-0">
       <CardContent className="grid sm:grid-cols-12 gap-2">
         <Button
           className={"col-span-2 w-full h-10 sm:h-12 rounded-2xl font-semibold"}
