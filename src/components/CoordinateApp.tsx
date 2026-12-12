@@ -41,7 +41,7 @@ function CoordinateApp() {
   return (
     <div className="h-full w-full grid lg:grid-cols-1 xl:grid-cols-[1fr_3fr] min-h-0 min-w-0">
       <ScrollArea
-        className={"bg-card flex flex-col h-full min-h-0 min-w-0 border-r"}
+        className={"bg-card flex flex-col h-full min-h-0 min-w-0 border border-r-0 border-l-0 border-b-0 sm:border-t-0 sm:border-r"}
       >
         <div className="border-b">
           <ControlPanel
@@ -54,29 +54,21 @@ function CoordinateApp() {
             physicsState={physicsState}
             setPhysicsState={setState}
           />
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
-          <div>Swdwa</div>
         </div>
       </ScrollArea>
 
-      <div className="-order-1 xl:order-1 relative h-full w-full min-h-100 min-w-0 overflow-hidden">
-        <div className="absolute z-2 right-2 top-2 pointer-events-auto">
-          <InformationPanel stats={physicsStats} />
+      <div className="-order-1 xl:order-1 relative h-full w-full min-w-0 min-h-0">
+        <div className="sm:absolute z-2 right-4 top-2 pointer-events-auto">
+          <InformationPanel stats={physicsStats}/>
         </div>
 
-        <CanvasStage
-          physicsState={physicsState}
-          setPhysicsState={setState}
-          setStats={setPhysicsStats}
-        />
+        <div className="h-full w-full min-h-100 min-w-0 overflow-hidden">
+          <CanvasStage
+            physicsState={physicsState}
+            setPhysicsState={setState}
+            setStats={setPhysicsStats}
+          />
+        </div>
       </div>
     </div>
   );

@@ -228,6 +228,13 @@ export class SimulationScene {
     this.virtualW = isMobile ? 400 : 750;
     this.scale = w / this.virtualW;
 
+    const totalScale = this.scale * this.zoom;
+    const visibleWorldWidth = w / totalScale;
+    const visibleWorldHeight = h / totalScale;
+
+    this.cameraX = this.ball.x - visibleWorldWidth / 4;
+    this.cameraY = this.ball.y - visibleWorldHeight / 1.5;
+
     return { w, h };
   }
 

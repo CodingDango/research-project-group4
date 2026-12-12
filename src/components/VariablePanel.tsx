@@ -2,10 +2,7 @@ import { Label } from "./ui/label";
 import { Card, CardContent } from "./ui/card";
 import SliderField from "./SliderField";
 import NumberInput from "./NumberInput";
-import type {
-  PhysicsState,
-  PhysicsStateSetter,
-} from "@/types/types";
+import type { PhysicsState, PhysicsStateSetter } from "@/types/types";
 
 const VariablePanel = ({
   physicsState,
@@ -39,6 +36,7 @@ const VariablePanel = ({
                   setState={setPhysicsState}
                 />
               </div>
+
               <div className="row-start-2 row-end-2 col-start-1 col-end-1">
                 <SliderField
                   htmlFor="launch-angle"
