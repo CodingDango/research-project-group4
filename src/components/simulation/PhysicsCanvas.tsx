@@ -1,15 +1,23 @@
 import p5 from "p5";
 import { useEffect, useRef } from "react";
 import { SimulationScene } from "@/components/simulation/SimulationScene";
-import type { PhysicsState, PhysicsStatsSetter } from "@/types/types";
+import type {
+  PhysicsMode,
+  PhysicsState,
+  PhysicsStatsSetter,
+} from "@/types/types";
 import { useTheme } from "../providers/theme-provider";
 import { resolveTheme } from "@/lib/utils";
+import { OnePlayerScene } from "./OnePlayerScene";
+import { CoordinateScene } from "./CoordinateScene";
 
 function PhysicsCanvas({
   physicsState,
+  physicsMode,
   setStats,
 }: {
   physicsState: PhysicsState;
+  physicsMode: PhysicsMode;
   setStats: PhysicsStatsSetter;
 }) {
   const renderRef = useRef<HTMLDivElement>(null);
@@ -42,7 +50,14 @@ function PhysicsCanvas({
       p5Instance = p;
 
       p.setup = () => {
-        scene = new SimulationScene(p, stateRef.current);
+        if (physicsMode == "1-player") {
+          scene = new OnePlayerScene(p, stateRef.current);
+        } else if (physicsMode == "2-player") {
+          scene = new OnePlayerScene(p, stateRef.current);
+        } else if (physicsMode == "coordinate") {
+          scene = new CoordinateScene(p, stateRef.current);
+        }
+
         simulationRef.current = scene;
 
         const width = container.clientWidth || window.innerWidth;
@@ -80,7 +95,7 @@ function PhysicsCanvas({
       instance.remove();
       container.innerHTML = "";
     };
-  }, []);
+  }, [physicsMode]);
 
   return (
     // [&>canvas]:block prevents the 4px baseline inline gap

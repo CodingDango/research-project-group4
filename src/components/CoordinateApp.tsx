@@ -20,7 +20,6 @@ function CoordinateApp() {
     bounciness: 0.8,
     friction: 0.8,
     isPaused: false,
-    mode: "coordinate",
     resetBallCount: 0,
     launchCount: 0,
     resetCameraCount: 0,
@@ -64,6 +63,7 @@ function CoordinateApp() {
 
         <div className="h-full w-full min-h-100 min-w-0 overflow-hidden">
           <CanvasStage
+            physicsMode={'coordinate'}
             physicsState={physicsState}
             setPhysicsState={setState}
             setStats={setPhysicsStats}

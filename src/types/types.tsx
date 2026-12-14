@@ -5,7 +5,6 @@ export interface PhysicsState {
   bounciness: number;
   friction: number;
   isPaused: boolean;
-  mode: PhysicsStateMode;
   resetBallCount: number;
   launchCount: number;
   resetCameraCount: number;
@@ -23,10 +22,8 @@ export type PhysicsStatsSetter = React.Dispatch<React.SetStateAction<PhysicsStat
 
 export type PhysicsStateSetter = (
   key: keyof PhysicsState,
-  value: number | boolean | PhysicsStateMode,
+  value: number | boolean,
 ) => void;
-
-export type PhysicsStateMode = "sandbox" | "coordinate";
 
 export interface ThemeColors {
   ball: string;
@@ -45,6 +42,8 @@ export interface ThemeColors {
   pointOutline: string;
   point: string;
 }
+
+export type PhysicsMode = 'coordinate' | '1-player' | '2-player';
 
 export type Theme = 'light' | 'dark';
 

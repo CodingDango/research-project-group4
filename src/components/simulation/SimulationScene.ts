@@ -16,59 +16,58 @@ import type {
 import { CONFIG } from "@/lib/config";
 
 export class SimulationScene {
-  private p: p5;
+  protected p: p5;
 
   // layout
-  public virtualW = 800;
-  public scale = 1;
+  protected virtualW = 800;
+  protected scale = 1;
 
   // Physics
-  public ballStartX = 60;
-  public ballStartY = CONFIG.GROUND_Y - CONFIG.BALL_RADIUS / 2;
-  public simTime = 0;
-  public totalFlightTime = 0;
-  public isFiring = false;
-  public hasLaunched = false;
-  public hasReachedApex = false;
-  public lastResetBallCount = 0;
-  public lastLaunchCount = 0;
+  protected ballStartX = 60;
+  protected ballStartY = CONFIG.GROUND_Y - CONFIG.BALL_RADIUS / 2;
+  protected simTime = 0;
+  protected totalFlightTime = 0;
+  protected isFiring = false;
+  protected hasLaunched = false;
+  protected hasReachedApex = false;
+  protected lastResetBallCount = 0;
+  protected lastLaunchCount = 0;
 
   // camera
-  private cameraX = 0;
-  private cameraY = 0;
-  private lastResetCameraCount = 0;
-  private zoom = 1;
-  private lastZoom = 1;
-  private isDragging = false;
-  private isScrubbingBall = false;
-  private lastTouchX = 0;
-  private lastTouchY = 0;
+  protected cameraX = 0;
+  protected cameraY = 0;
+  protected lastResetCameraCount = 0;
+  protected zoom = 1;
+  protected lastZoom = 1;
+  protected isDragging = false;
+  protected isScrubbingBall = false;
+  protected lastTouchX = 0;
+  protected lastTouchY = 0;
 
   // Ball State
-  public ball = {
+  protected ball = {
     x: this.ballStartX,
     y: CONFIG.GROUND_Y - CONFIG.BALL_RADIUS / 2,
     vx: 0,
     vy: 0,
   };
-  public trail: { x: number; y: number }[] = [];
+  protected trail: { x: number; y: number }[] = [];
 
   // Environment
-  public nextCloudX = 0;
-  public clouds: { x: number; y: number }[] = [];
-  public currentHeight = 0;
-  public lastStatsTime = 0;
+  protected nextCloudX = 0;
+  protected clouds: { x: number; y: number }[] = [];
+  protected currentHeight = 0;
+  protected lastStatsTime = 0;
 
   // Snapshot of variables when ball was launched
-  public launchSnapshot: {
+  protected launchSnapshot: {
     speed: number;
     angle: number;
     gravity: number;
-    mode: string;
   };
 
   // theme
-  private currentTheme: Theme = "dark";
+  protected currentTheme: Theme = "dark";
 
   constructor(p: p5, initialState: PhysicsState) {
     this.p = p;
@@ -81,21 +80,20 @@ export class SimulationScene {
     this.currentTheme = theme;
   }
 
-  private getTheme(key: keyof ThemeColors) {
+  public getTheme(key: keyof ThemeColors) {
     const theme = CONFIG.COLORS[this.currentTheme] ? this.currentTheme : "dark";
     return CONFIG.COLORS[theme][key];
   }
 
-  private snapshot(state: PhysicsState) {
+  protected snapshot(state: PhysicsState) {
     return {
       speed: state.speed,
       angle: state.angle,
       gravity: state.gravity,
-      mode: state.mode,
     };
   }
 
-  public handleLaunch(state: PhysicsState) {
+  protected handleLaunch(state: PhysicsState) {
     if (state.launchCount == this.lastLaunchCount) return;
 
     this.lastLaunchCount = state.launchCount;
@@ -110,7 +108,7 @@ export class SimulationScene {
     this.launchSnapshot = this.snapshot(state);
   }
 
-  public reset() {
+  protected reset() {
     this.ball.x = this.ballStartX;
     this.ball.y = this.ballStartY;
     this.ball.vx = 0;
@@ -127,7 +125,7 @@ export class SimulationScene {
     this.p.randomSeed(CONFIG.CLOUD_SEED);
   }
 
-  public handleZoom(state: PhysicsState) {
+  protected handleZoom(state: PhysicsState) {
     this.zoom = Math.min(
       Math.max(state.zoom, CONFIG.MIN_ZOOM),
       CONFIG.MAX_ZOOM,
@@ -192,21 +190,23 @@ export class SimulationScene {
     p.push();
 
     this.setupCamera();
-    this.drawCoordinateGrid();
-    this.drawTrail(state);
-    this.drawVectorArrows(state);
+
+    this.drawBackground(state);
     this.drawAimingTrajectory(state);
-    this.drawApexIndicator(state);
-    this.drawRangeIndicator(state);
-    this.drawApexInspectionPoint(state);
-    this.drawFloatingBadge(state);
+    this.drawTrail(state);
+    this.drawGameObjects(state);
+
     this.drawBall();
 
     p.pop();
     this.drawHUD();
   }
 
-  public handleButtons(state: PhysicsState) {
+  protected drawBackground(_state: PhysicsState) {}
+
+  protected drawGameObjects(_state: PhysicsState) {}
+
+  protected handleButtons(state: PhysicsState) {
     this.handleLaunch(state);
 
     if (state.resetBallCount !== this.lastResetBallCount) {
@@ -232,20 +232,20 @@ export class SimulationScene {
     const visibleWorldWidth = w / totalScale;
     const visibleWorldHeight = h / totalScale;
 
-    this.cameraX = this.ball.x - visibleWorldWidth / 4;
-    this.cameraY = this.ball.y - visibleWorldHeight / 1.5;
+    this.cameraX = this.ball.x - visibleWorldWidth / 4; // 25% left of the screen
+    this.cameraY = this.ball.y - visibleWorldHeight / 1.5; // value works out near bottom edge;
 
     return { w, h };
   }
 
-  private setupCamera() {
+  protected setupCamera() {
     const p = this.p;
     const totalScale = this.scale * this.zoom;
     p.scale(totalScale);
     p.translate(-this.cameraX, -this.cameraY);
   }
 
-  private scrubTrajectory(worldMouseX: number) {
+  protected scrubTrajectory(worldMouseX: number) {
     const { speed, angle, gravity } = this.launchSnapshot;
     const rad = (angle * Math.PI) / 180;
     const v0x = speed * Math.cos(rad);
@@ -266,7 +266,7 @@ export class SimulationScene {
     this.ball.vy = metersToPx(-phys.vy);
   }
 
-  public handleCanvasTouch() {
+  protected handleCanvasTouch() {
     const p = this.p;
 
     if (!p.mouseIsPressed) {
@@ -315,61 +315,13 @@ export class SimulationScene {
     }
   }
 
-  private panCamera(dx: number, dy: number, totalScale: number) {
+  protected panCamera(dx: number, dy: number, totalScale: number) {
     if (dx === 0 && dy === 0) return;
     this.cameraX -= dx / totalScale;
     this.cameraY -= dy / totalScale;
   }
 
-  private drawCoordinateGrid() {
-    const p = this.p;
-    p.background(this.getTheme("gridBg"));
-
-    const gridStepMeters = CONFIG.GRID_STEP;
-    const gridStepPx = metersToPx(gridStepMeters);
-
-    const originX = this.ballStartX;
-    const originY = this.ballStartY;
-
-    const totalScale = this.scale * this.zoom || 1;
-    const visibleW = p.width / totalScale;
-    const visibleH = p.height / totalScale;
-
-    const visibleLeft = this.cameraX - 100;
-    const visibleRight = this.cameraX + visibleW + 100; // <-- Now accounts for zoom!
-    const visibleTop = this.cameraY - 100;
-    const visibleBottom = this.cameraY + visibleH + 100; // <-- Now accounts for zoom!
-
-    // GRID LINES
-    p.stroke(this.getTheme("gridLines"));
-    p.strokeWeight(CONFIG.GRID[this.currentTheme]?.gridLineStroke);
-
-    // Vertical lines across the whole visible screen
-    const startX =
-      originX - Math.ceil((originX - visibleLeft) / gridStepPx) * gridStepPx;
-    for (let x = startX; x < visibleRight; x += gridStepPx) {
-      p.line(x, visibleTop, x, visibleBottom);
-    }
-
-    // Horizontal lines across the whole visible screen
-    const startY =
-      originY - Math.ceil((originY - visibleTop) / gridStepPx) * gridStepPx;
-    for (let y = startY; y < visibleBottom; y += gridStepPx) {
-      p.line(visibleLeft, y, visibleRight, y);
-    }
-
-    // X AND Y AXIS
-    p.stroke(this.getTheme("gridAxis"));
-    p.strokeWeight(2);
-
-    // X-Axis
-    p.line(visibleLeft, originY, visibleRight, originY);
-
-    // Y-Axis
-    p.line(originX, visibleTop, originX, visibleBottom);
-  }
-
-  private drawAimingTrajectory(state: PhysicsState) {
+  protected drawAimingTrajectory(state: PhysicsState) {
     const p = this.p;
     const launch = this.hasLaunched ? this.launchSnapshot : state;
     const { speed, angle, gravity } = launch;
@@ -394,50 +346,7 @@ export class SimulationScene {
     p.endShape();
   }
 
-  private drawFloatingBadge(state: PhysicsState) {
-    const p = this.p;
-
-    // 1. Get current values from the active snapshot or state
-    const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const phys = getPhysicsAtTime(
-      this.simTime,
-      launch.speed,
-      launch.angle,
-      launch.gravity,
-    );
-
-    const speed = Math.hypot(phys.vx, phys.vy);
-    const speedSign = Math.sign(phys.vy) == 1 ? "" : "-";
-    const label = `x: ${phys.x.toFixed(1)}m y: ${phys.y.toFixed(1)}m`;
-    const speedLabel = `t = ${this.simTime.toFixed(2)}s, v = ${speedSign}${speed.toFixed(1)} m/s`;
-
-    p.push();
-    p.textSize(10);
-    p.textAlign(p.CENTER, p.CENTER);
-
-    // Position it floating right above this.ball
-    const boxW = Math.max(p.textWidth(label), p.textWidth(speedLabel)) + 14;
-    const boxH = 30;
-    const boxX = this.ball.x;
-    const boxY = this.ball.y - CONFIG.BALL_RADIUS - 22;
-
-    p.fill(this.getTheme("badgeBg"));
-    p.stroke(this.getTheme("badgeOutline"));
-    p.strokeWeight(1);
-    p.rectMode(p.CENTER);
-    p.rect(boxX, boxY, boxW, boxH, 5);
-
-    // Text inside the badge
-    p.noStroke();
-    p.fill(255);
-    p.text(label, boxX, boxY - 5);
-    p.fill(this.getTheme("badgeSecondaryText"));
-    p.text(speedLabel, boxX, boxY + 6);
-
-    p.pop();
-  }
-
-  private getWorldMouse() {
+  protected getWorldMouse() {
     const totalScale = this.scale * this.zoom || 1;
     return {
       x: this.cameraX + this.p.mouseX / totalScale,
@@ -445,114 +354,7 @@ export class SimulationScene {
     };
   }
 
-  private drawApexInspectionPoint(state: PhysicsState) {
-    const p = this.p;
-    const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const duration = calculateFlightTime(
-      launch.speed,
-      launch.angle,
-      launch.gravity,
-    );
-
-    if (duration <= 0) return;
-
-    const point = 0.5;
-    const mouse = this.getWorldMouse();
-    const t = point * duration;
-    const phys = getPhysicsAtTime(
-      t,
-      launch.speed,
-      launch.angle,
-      launch.gravity,
-    );
-
-    const px = this.ballStartX + metersToPx(phys.x);
-    const py = this.ballStartY - metersToPx(phys.y);
-
-    const dx = (mouse.x - px) ** 2;
-    const dy = (mouse.y - py) ** 2;
-    const distToMouse = dx + dy;
-    const reach = 144; // 12^2 so about 12 pixels range;
-    const isHovered = distToMouse < reach;
-
-    if (
-      (isHovered && p.mouseIsPressed) ||
-      (this.isScrubbingBall && dx < reach)
-    ) {
-      this.simTime = t;
-      this.hasLaunched = true;
-      this.launchSnapshot = this.snapshot(state);
-
-      // Snap coords
-      this.ball.x = px;
-      this.ball.y = py;
-      this.ball.vx = metersToPx(phys.vx);
-      this.ball.vy = metersToPx(-phys.vy);
-    }
-
-    // draw the point
-    p.push();
-    p.fill(this.getTheme("point"));
-    p.stroke(this.getTheme("pointOutline"));
-    p.strokeWeight(1);
-    p.circle(px, py, isHovered ? 11 : 8);
-    p.pop();
-  }
-
-  private drawRangeIndicator(state: PhysicsState) {
-    const p = this.p;
-    const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const range = calculateRange(launch.speed, launch.angle, launch.gravity);
-    if (range <= 0) return;
-
-    const startX = this.ballStartX;
-    const endX = this.ballStartX + metersToPx(range);
-    const y = CONFIG.GROUND_Y + CONFIG.GRID_STEP;
-    const tick = 6;
-
-    p.stroke(this.getTheme("rangeLine"));
-    p.strokeWeight(2);
-    this.drawDashedLine(startX, y, endX, y);
-    p.line(startX, y - tick, startX, y + tick);
-    p.line(endX, y - tick, endX, y + tick);
-
-    p.noStroke();
-    p.fill(this.getTheme("rangeLine"));
-    p.textSize(12);
-    p.textAlign(p.CENTER, p.TOP);
-    p.text(`range = ${range.toFixed(2)} m`, (startX + endX) / 2, y + tick + 4);
-  }
-
-  private drawApexIndicator(state: PhysicsState) {
-    const p = this.p;
-    const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const formulaRange = calculateRange(
-      launch.speed,
-      launch.angle,
-      launch.gravity,
-    );
-    const formulaMaxHeight = calculateMaxHeight(
-      launch.speed,
-      launch.angle,
-      launch.gravity,
-    );
-
-    const apexX = this.ballStartX + metersToPx(formulaRange / 2);
-    const apexY = this.ballStartY - metersToPx(formulaMaxHeight);
-
-    p.stroke(this.getTheme("apexLine"));
-    p.strokeWeight(2);
-    this.drawDashedLine(apexX, this.ballStartY, apexX, apexY);
-
-    p.fill(this.getTheme("apexLine"));
-    p.noStroke();
-    p.circle(apexX, apexY, 6);
-    p.textSize(12);
-    p.textAlign(p.CENTER, p.CENTER);
-    p.text(`max height = ${formulaMaxHeight.toFixed(2)} m`, apexX, apexY - 32);
-  }
-
-  private drawTrail(state: PhysicsState) {
+  protected drawTrail(state: PhysicsState) {
     // If ball hasn't moved yet, don't draw
     if (this.simTime <= 0) return;
 
@@ -581,7 +383,7 @@ export class SimulationScene {
     p.endShape();
   }
 
-  private drawBall() {
+  protected drawBall() {
     const p = this.p;
     p.fill(this.getTheme("ball"));
     p.stroke(this.getTheme("ballBorder"));
@@ -589,7 +391,7 @@ export class SimulationScene {
     p.circle(this.ball.x, this.ball.y, CONFIG.BALL_RADIUS);
   }
 
-  private drawHUD() {
+  protected drawHUD() {
     const p = this.p;
     p.fill(this.getTheme("hudText"));
     p.noStroke();
@@ -597,7 +399,7 @@ export class SimulationScene {
     p.text(`${p.frameRate().toFixed(0)} FPS`, 10, 25);
   }
 
-  private updateStats(state: PhysicsState, setStats: PhysicsStatsSetter) {
+  protected updateStats(state: PhysicsState, setStats: PhysicsStatsSetter) {
     const p = this.p;
     const values = this.isFiring ? this.launchSnapshot : state;
     const velocity =
@@ -630,7 +432,7 @@ export class SimulationScene {
     }
   }
 
-  private drawVectorArrows(state: PhysicsState) {
+  protected drawVectorArrows(state: PhysicsState) {
     const p = this.p;
     const velocityArrowDx = !this.hasLaunched
       ? metersToPx(state.speed * p.cos(state.angle))
@@ -649,7 +451,7 @@ export class SimulationScene {
     );
   }
 
-  private drawArrow(
+  protected drawArrow(
     x1: number,
     y1: number,
     dx: number,
@@ -677,7 +479,7 @@ export class SimulationScene {
     p.pop();
   }
 
-  private drawDashedLine(x1: number, y1: number, x2: number, y2: number) {
+  protected drawDashedLine(x1: number, y1: number, x2: number, y2: number) {
     const p = this.p;
     const len = Math.hypot(x2 - x1, y2 - y1);
     if (len === 0) return;
