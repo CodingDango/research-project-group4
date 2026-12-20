@@ -39,7 +39,7 @@ function CoordinateApp() {
   };
 
   return (
-    <div className="h-full w-full grid grid-rows-[45vh_minmax(0,1fr)] lg:grid-rows-none lg:grid-cols-1 xl:grid-cols-[1fr_3fr] min-h-0 min-w-0">
+    <div className="h-full w-full grid grid-rows-[45dvh_minmax(0,1fr)] lg:grid-rows-none lg:grid-cols-1 xl:grid-cols-[1fr_3fr] min-h-0 min-w-0">
       <ScrollArea className="z-3 bg-card flex flex-col h-full min-h-0 min-w-0 border border-r-0 border-l-0 border-b-0 sm:border-t-0 sm:border-r">
         <div className="border-b">
           <ControlPanel
