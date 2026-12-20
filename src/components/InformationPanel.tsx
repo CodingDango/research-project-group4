@@ -19,7 +19,7 @@ const InformationPanel = ({
   return (
     <div
       className={cn(
-        "bg-card rounded-none sm:rounded-xl border-b sm:border p-0 grid grid-cols-4 select-none overflow-hidden",
+        "bg-card rounded-none sm:rounded-xl border-b sm:border px-2 grid grid-cols-4 select-none overflow-hidden",
         className,
       )}
     >
@@ -48,7 +48,7 @@ const InformationPanel = ({
       {/* Flight Time */}
       <Card className="text-center gap-1 border-0 rounded-none py-3 sm:py-4">
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
-          Total Flight Time
+          Flight Time
         </span>
         <span className={`text-sm sm:text-lg font-mono ${colors.flightTime}`}>
           {stats.airTime.toFixed(2)}{" "}
