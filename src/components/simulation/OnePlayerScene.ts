@@ -75,6 +75,7 @@ export class OnePlayerScene extends SimulationScene {
       this.launchSnapshot.speed,
       this.launchSnapshot.angle,
       this.launchSnapshot.gravity,
+      this.launchSnapshot.initialHeight
     );
 
     // Error = where it landed - target position
