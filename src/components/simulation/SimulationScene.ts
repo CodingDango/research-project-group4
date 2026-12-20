@@ -21,6 +21,8 @@ export class SimulationScene {
   // layout
   protected virtualW = 800;
   protected scale = 1;
+  protected canvasW = 0;
+  protected canvasH = 0;
 
   // Physics
   protected ballStartX = 60;
@@ -228,25 +230,28 @@ export class SimulationScene {
 
     if (state.resetCameraCount !== this.lastResetCameraCount) {
       this.lastResetCameraCount = state.resetCameraCount;
-      this.cameraX = 0;
-      this.cameraY = 0;
+      this.centerCameraOnBall();
       this.zoom = 1;
       this.lastZoom = 1;
     }
+  }
+
+  protected centerCameraOnBall() {
+    const totalScale = this.scale * this.zoom;
+    const visibleWorldWidth = this.canvasW / totalScale;
+    const visibleWorldHeight = this.canvasH / totalScale;
+
+    this.cameraX = this.ball.x - visibleWorldWidth / 4; // 25% left of the screen
+    this.cameraY = this.ball.y - visibleWorldHeight / 1.5; // value works out near bottom edge;
   }
 
   public updateDimensions(w: number, h: number) {
     const isMobile = w < 600;
     this.virtualW = isMobile ? 400 : 750;
     this.scale = w / this.virtualW;
-
-    const totalScale = this.scale * this.zoom;
-    const visibleWorldWidth = w / totalScale;
-    const visibleWorldHeight = h / totalScale;
-
-    this.cameraX = this.ball.x - visibleWorldWidth / 4; // 25% left of the screen
-    this.cameraY = this.ball.y - visibleWorldHeight / 1.5; // value works out near bottom edge;
-
+    this.canvasW = w;
+    this.canvasH = h;
+    this.centerCameraOnBall();
     return { w, h };
   }
 
