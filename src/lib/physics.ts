@@ -4,24 +4,37 @@ export function degToRad(angle: number) {
   return (angle * Math.PI) / 180;
 }
 
+export const calculateFlightTime = (
+  speed: number,
+  deg: number,
+  gravity: number,
+  initialHeight = 0,
+) => {
+  if (gravity <= 0) return 0;
+  const vy = speed * Math.sin(degToRad(deg));
+  return (vy + Math.sqrt(vy ** 2 + 2 * gravity * initialHeight)) / gravity;
+};
+
 export function calculateRange(
   speed: number,
   angleDeg: number,
   gravity: number,
+  initialHeight = 0,
 ) {
-  if (gravity === 0) return 0;
-  const rad = degToRad(angleDeg);
-  return (speed ** 2 * Math.sin(2 * rad)) / Math.abs(gravity);
+  if (gravity <= 0) return 0;
+  const vx = speed * Math.cos(degToRad(angleDeg));
+  return vx * calculateFlightTime(speed, angleDeg, gravity, initialHeight);
 }
 
 export function calculateMaxHeight(
   speed: number,
   angleDeg: number,
   gravity: number,
+  initialHeight = 0,
 ) {
-  if (gravity === 0) return 0;
-  const rad = degToRad(angleDeg);
-  return (speed ** 2 * Math.sin(rad) ** 2) / (2 * Math.abs(gravity));
+  if (gravity <= 0) return initialHeight;
+  const vy = speed * Math.sin(degToRad(angleDeg));
+  return initialHeight + (vy > 0 ? vy ** 2 / (2 * gravity) : 0);
 }
 
 export function getPhysicsAtTime(
@@ -29,13 +42,14 @@ export function getPhysicsAtTime(
   v0: number,
   angleDeg: number,
   g = 9.81,
+  initialHeight = 0,
 ) {
   const rad = degToRad(angleDeg);
   const v0x = v0 * Math.cos(rad);
   const v0y = v0 * Math.sin(rad);
 
   const x = v0x * t;
-  const y = Math.max(0, v0y * t - 0.5 * g * t * t);
+  const y = Math.max(0, initialHeight + v0y * t - 0.5 * g * t * t);
 
   const vx = v0x;
   const vy = v0y - g * t;
@@ -43,10 +57,5 @@ export function getPhysicsAtTime(
   return { x, y, vx, vy };
 }
 
-export const calculateFlightTime = (
-  speed: number,
-  deg: number,
-  gravity: number
-) => (gravity > 0 ? (2 * speed * Math.sin(degToRad(deg))) / gravity : 0);
 export const metersToPx = (meters: number) => meters * CONFIG.PPM;
 export const pxToMeters = (pixels: number) => pixels / CONFIG.PPM;

@@ -24,7 +24,7 @@ export class SimulationScene {
 
   // Physics
   protected ballStartX = 60;
-  protected ballStartY = CONFIG.GROUND_Y - CONFIG.BALL_RADIUS / 2;
+  protected ballStartY = this.getBallStartY(0);
   protected simTime = 0;
   protected totalFlightTime = 0;
   protected isFiring = false;
@@ -64,6 +64,7 @@ export class SimulationScene {
     speed: number;
     angle: number;
     gravity: number;
+    initialHeight: number;
   };
 
   // theme
@@ -90,6 +91,7 @@ export class SimulationScene {
       speed: state.speed,
       angle: state.angle,
       gravity: state.gravity,
+      initialHeight: state.initialHeight,
     };
   }
 
@@ -100,8 +102,13 @@ export class SimulationScene {
 
     if (this.hasLaunched || state.isPaused) return;
 
-    const { speed, angle, gravity } = state;
-    this.totalFlightTime = calculateFlightTime(speed, angle, gravity);
+    const { speed, angle, gravity, initialHeight } = state;
+    this.totalFlightTime = calculateFlightTime(
+      speed,
+      angle,
+      gravity,
+      initialHeight,
+    );
     this.simTime = 0;
     this.isFiring = true;
     this.hasLaunched = true;
@@ -110,7 +117,7 @@ export class SimulationScene {
 
   protected reset() {
     this.ball.x = this.ballStartX;
-    this.ball.y = this.ballStartY;
+    this.ball.y = this.getBallStartY(this.launchSnapshot.initialHeight);
     this.ball.vx = 0;
     this.ball.vy = 0;
     this.trail = [];
@@ -159,6 +166,10 @@ export class SimulationScene {
     this.handleCanvasTouch();
     this.updateStats(state, setStats);
 
+    if (!this.hasLaunched) {
+      this.ball.y = this.ballStartY - metersToPx(state.initialHeight);
+    }
+
     if (!this.isFiring || state.isPaused) return;
 
     this.simTime += dt * CONFIG.SIM_SPEED;
@@ -174,10 +185,13 @@ export class SimulationScene {
       this.launchSnapshot.speed,
       this.launchSnapshot.angle,
       this.launchSnapshot.gravity,
+      this.launchSnapshot.initialHeight,
     );
 
     this.ball.x = this.ballStartX + metersToPx(phys.x);
-    this.ball.y = this.ballStartY - metersToPx(phys.y);
+    this.ball.y =
+      this.getBallStartY(this.launchSnapshot.initialHeight) -
+      metersToPx(phys.y);
     this.ball.vx = metersToPx(phys.vx);
     this.ball.vy = metersToPx(-phys.vy);
 
@@ -246,7 +260,7 @@ export class SimulationScene {
   }
 
   protected scrubTrajectory(worldMouseX: number) {
-    const { speed, angle, gravity } = this.launchSnapshot;
+    const { speed, angle, gravity, initialHeight } = this.launchSnapshot;
     const rad = (angle * Math.PI) / 180;
     const v0x = speed * Math.cos(rad);
     if (v0x <= 0) return;
@@ -259,9 +273,17 @@ export class SimulationScene {
     this.isFiring = false;
 
     // Move ball
-    const phys = getPhysicsAtTime(this.simTime, speed, angle, gravity);
+    const phys = getPhysicsAtTime(
+      this.simTime,
+      speed,
+      angle,
+      gravity,
+      initialHeight,
+    );
     this.ball.x = this.ballStartX + metersToPx(phys.x);
-    this.ball.y = this.ballStartY - metersToPx(phys.y);
+    this.ball.y =
+      this.getBallStartY(this.launchSnapshot.initialHeight) -
+      metersToPx(phys.y);
     this.ball.vx = metersToPx(phys.vx);
     this.ball.vy = metersToPx(-phys.vy);
   }
@@ -324,23 +346,23 @@ export class SimulationScene {
   protected drawAimingTrajectory(state: PhysicsState) {
     const p = this.p;
     const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const { speed, angle, gravity } = launch;
+    const { speed, angle, gravity, initialHeight } = launch;
 
-    const duration = calculateFlightTime(speed, angle, gravity);
+    const duration = calculateFlightTime(speed, angle, gravity, initialHeight);
     if (duration <= 0) return;
 
     p.noFill();
     p.stroke(`${this.getTheme("ball")}40`);
     p.strokeWeight(3);
 
-    const STEPS = 60;
+    const STEPS = 120;
     p.beginShape();
     for (let i = 0; i <= STEPS; i++) {
       const t = (i / STEPS) * duration;
-      const pos = getPhysicsAtTime(t, speed, angle, gravity);
+      const pos = getPhysicsAtTime(t, speed, angle, gravity, initialHeight);
       p.vertex(
         this.ballStartX + metersToPx(pos.x),
-        this.ballStartY - metersToPx(pos.y),
+        this.getBallStartY(initialHeight) - metersToPx(pos.y),
       );
     }
     p.endShape();
@@ -355,32 +377,35 @@ export class SimulationScene {
   }
 
   protected drawTrail(state: PhysicsState) {
-    // If ball hasn't moved yet, don't draw
     if (this.simTime <= 0) return;
 
     const p = this.p;
     const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const { speed, angle, gravity } = launch;
+    const { speed, angle, gravity, initialHeight } = launch;
     if (speed <= 0 || gravity <= 0) return;
 
     p.noFill();
     p.stroke(this.getTheme("ball"));
     p.strokeWeight(3);
 
-    // Sample 40 smooth points from 0 up to current simTime
+    const startY = this.getBallStartY(initialHeight);
     const STEPS = 40;
 
     p.beginShape();
     for (let i = 0; i <= STEPS; i++) {
       const t = (i / STEPS) * this.simTime;
-      const phys = getPhysicsAtTime(t, speed, angle, gravity);
+      const phys = getPhysicsAtTime(t, speed, angle, gravity, initialHeight);
 
-      const px = this.ballStartX + metersToPx(phys.x);
-      const py = this.ballStartY - metersToPx(phys.y);
-
-      p.vertex(px, py);
+      p.vertex(
+        this.ballStartX + metersToPx(phys.x),
+        startY - metersToPx(phys.y),
+      );
     }
     p.endShape();
+  }
+
+  protected getBallStartY(initialHeight: number) {
+    return CONFIG.GROUND_Y - CONFIG.BALL_RADIUS / 2 - metersToPx(initialHeight);
   }
 
   protected drawBall() {
@@ -405,20 +430,24 @@ export class SimulationScene {
     const velocity =
       pxToMeters(Math.hypot(this.ball.vx, this.ball.vy)) *
       Math.sign(-this.ball.vy);
+
     const formulaRange = calculateRange(
       values.speed,
       values.angle,
       values.gravity,
+      values.initialHeight,
     );
     const formulaMaxHeight = calculateMaxHeight(
       values.speed,
       values.angle,
       values.gravity,
+      values.initialHeight,
     );
     const airTime = calculateFlightTime(
       values.speed,
       values.angle,
       values.gravity,
+      values.initialHeight,
     );
 
     if (p.millis() - this.lastStatsTime > 100) {

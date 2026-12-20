@@ -6,7 +6,7 @@ export const CONFIG = {
   BALL_RADIUS: 15,
   SIM_SPEED: 4,
   CLOUD_SEED: 6767,
-  PPM: 2, // 2 pixels for 1 meter i think
+  PPM: 1.25, // 2 pixels for 1 meter i think
   DASH_LENGTH: 6,
   DASH_GAP: 4,
   GRID_STEP: 15,

@@ -1,12 +1,14 @@
 import { Input } from "./ui/input";
 
 function NumberInput({
+  id,
   value,
   min,
   max,
   onChange,
   className = "w-13 bg-secondary rounded-lg text-center",
 }: {
+  id: string;
   className?: string;
   value: number;
   min: number;
@@ -15,6 +17,7 @@ function NumberInput({
 }) {
   return (
     <Input
+      id={id}
       className={className || "w-13 bg-secondary rounded-lg text-center"}
       type="number"
       value={String(value)}

@@ -24,6 +24,7 @@ function CoordinateApp() {
     launchCount: 0,
     resetCameraCount: 0,
     zoom: 1,
+    initialHeight: 0
   });
 
   const [physicsStats, setPhysicsStats] = useState<PhysicsStats>({

@@ -9,6 +9,7 @@ export interface PhysicsState {
   launchCount: number;
   resetCameraCount: number;
   zoom: number;
+  initialHeight: number;
 }
 
 export interface PhysicsStats {
