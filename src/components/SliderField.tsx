@@ -4,6 +4,7 @@ import type { PhysicsState, PhysicsStateSetter } from "@/types/types";
 import NumberInput from "./NumberInput";
 
 function SliderField({
+  id,
   htmlFor,
   labelText,
   min,
@@ -12,6 +13,7 @@ function SliderField({
   physicsState,
   setState,
 }: {
+  id: string;
   htmlFor: string;
   labelText: string;
   min: number;
@@ -29,6 +31,7 @@ function SliderField({
       <div className="w-full flex justify-between">
         <Label htmlFor={htmlFor}>{labelText}</Label>
         <NumberInput
+          id={`number-input-${id}`}
           min={min}
           max={max}
           value={value}
@@ -36,11 +39,12 @@ function SliderField({
         />
       </div>
       <Slider
+        id={`slider-input-${id}`}
         min={min}
         max={max}
         step={1}
         value={[value]}
-        id="launch-angle"
+        
         onValueChange={(values) => {
           const newValue = Array.isArray(values) ? values[0] : values;
           setState(physicsKey, newValue);

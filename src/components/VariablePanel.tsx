@@ -28,6 +28,7 @@ const VariablePanel = ({
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div className="flex flex-col gap-6">
               <SliderField
+                id="speed"
                 htmlFor="speed"
                 labelText="Speed:"
                 max={200}
@@ -37,6 +38,7 @@ const VariablePanel = ({
                 setState={setPhysicsState}
               />
               <SliderField
+                id="launch-angle"
                 htmlFor="launch-angle"
                 labelText="Launch Angle:"
                 max={90}
