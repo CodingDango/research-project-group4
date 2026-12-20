@@ -44,7 +44,6 @@ function SliderField({
         max={max}
         step={1}
         value={[value]}
-        
         onValueChange={(values) => {
           const newValue = Array.isArray(values) ? values[0] : values;
           setState(physicsKey, newValue);
