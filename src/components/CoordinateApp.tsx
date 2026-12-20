@@ -10,7 +10,6 @@ import InformationPanel from "./InformationPanel";
 import CanvasStage from "./CanvasStage";
 import VariablePanel from "./VariablePanel";
 import ControlPanel from "./ControlPanel";
-import { ScrollArea } from "./ui/scroll-area";
 
 function CoordinateApp() {
   const [physicsState, setPhysicsState] = useState<PhysicsState>({
