@@ -8,7 +8,7 @@ const AppLayout = () => {
         <AppHeader />
       </div>
 
-      <main className="flex-1 min-h-0 h-full w-full">
+      <main className="relative flex-1 min-h-0 w-full">
         <Outlet />
       </main>
     </div>

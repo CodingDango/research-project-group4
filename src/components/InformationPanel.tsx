@@ -19,7 +19,7 @@ const InformationPanel = ({
   return (
     <div
       className={cn(
-        "bg-card rounded-none sm:rounded-xl border-b sm:border px-2 grid grid-cols-4 select-none overflow-hidden",
+        "bg-card rounded-none sm:rounded-xl border-b sm:border px-2 grid grid-cols-4 select-none overflow-hidden gap-2 sm:gap-4",
         className,
       )}
     >
@@ -28,7 +28,7 @@ const InformationPanel = ({
         <span className="block text-xs font-medium text-muted-foreground uppercase">
           Range
         </span>
-        <span className={`text-sm sm:text-lg font-mono ${colors.range}`}>
+        <span className={`text-sm sm:text-base font-mono ${colors.range}`}>
           {stats.range.toFixed(2)}{" "}
           <span className="text-sm text-muted-foreground font-normal">m</span>
         </span>
@@ -39,7 +39,7 @@ const InformationPanel = ({
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
           Max Height
         </span>
-        <span className={`text-sm sm:text-lg font-mono ${colors.maxHeight}`}>
+        <span className={`text-sm sm:text-base font-mono ${colors.maxHeight}`}>
           {stats.maxHeight.toFixed(2)}{" "}
           <span className="text-sm  text-muted-foreground font-normal">m</span>
         </span>
@@ -50,7 +50,7 @@ const InformationPanel = ({
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
           Flight Time
         </span>
-        <span className={`text-sm sm:text-lg font-mono ${colors.flightTime}`}>
+        <span className={`text-sm sm:text-base font-mono ${colors.flightTime}`}>
           {stats.airTime.toFixed(2)}{" "}
           <span className="text-sm  text-muted-foreground font-normal">s</span>
         </span>
@@ -61,9 +61,9 @@ const InformationPanel = ({
         <span className="block text-xs font-medium text-muted-foreground uppercase ">
           Velocity
         </span>
-        <span className={`text-sm sm:text-lg font-mono ${colors.velocity}`}>
+        <span className={`text-sm sm:text-base font-mono ${colors.velocity}`}>
           {stats.velocity.toFixed(2)}{" "}
-          <span className="text-sm  text-muted-foreground font-normal">
+          <span className="text-sm text-muted-foreground font-normal">
             m/s
           </span>
         </span>
