@@ -57,5 +57,15 @@ export function getPhysicsAtTime(
   return { x, y, vx, vy };
 }
 
+export function calculateApexTime(
+  speed: number,
+  angleDeg: number,
+  gravity: number,
+) {
+  if (gravity <= 0) return 0;
+  const vy = speed * Math.sin(degToRad(angleDeg));
+  return vy > 0 ? vy / gravity : 0;
+}
+
 export const metersToPx = (meters: number) => meters * CONFIG.PPM;
 export const pxToMeters = (pixels: number) => pixels / CONFIG.PPM;

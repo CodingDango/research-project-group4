@@ -4,6 +4,7 @@ import {
   calculateRange,
   calculateMaxHeight,
   metersToPx,
+  calculateApexTime,
 } from "@/lib/physics";
 import { SimulationScene } from "./SimulationScene";
 import type { PhysicsState } from "@/types/types";
@@ -80,6 +81,7 @@ export class CoordinateScene extends SimulationScene {
       launch.speed,
       launch.angle,
       launch.gravity,
+      launch.initialHeight,
     );
 
     const speed = Math.hypot(phys.vx, phys.vy);
@@ -120,18 +122,19 @@ export class CoordinateScene extends SimulationScene {
       launch.speed,
       launch.angle,
       launch.gravity,
+      launch.initialHeight,
     );
 
     if (duration <= 0) return;
 
-    const point = 0.5;
     const mouse = this.getWorldMouse();
-    const t = point * duration;
+    const t = calculateApexTime(launch.speed, launch.angle, launch.gravity);
     const phys = getPhysicsAtTime(
       t,
       launch.speed,
       launch.angle,
       launch.gravity,
+      launch.initialHeight,
     );
 
     const px = this.ballStartX + metersToPx(phys.x);
@@ -170,7 +173,12 @@ export class CoordinateScene extends SimulationScene {
   protected drawRangeIndicator(state: PhysicsState) {
     const p = this.p;
     const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const range = calculateRange(launch.speed, launch.angle, launch.gravity);
+    const range = calculateRange(
+      launch.speed,
+      launch.angle,
+      launch.gravity,
+      launch.initialHeight,
+    );
     if (range <= 0) return;
 
     const startX = this.ballStartX;
@@ -194,19 +202,18 @@ export class CoordinateScene extends SimulationScene {
   protected drawApexIndicator(state: PhysicsState) {
     const p = this.p;
     const launch = this.hasLaunched ? this.launchSnapshot : state;
-    const formulaRange = calculateRange(
+
+    const tApex = calculateApexTime(launch.speed, launch.angle, launch.gravity);
+    const apex = getPhysicsAtTime(
+      tApex,
       launch.speed,
       launch.angle,
       launch.gravity,
-    );
-    const formulaMaxHeight = calculateMaxHeight(
-      launch.speed,
-      launch.angle,
-      launch.gravity,
+      launch.initialHeight,
     );
 
-    const apexX = this.ballStartX + metersToPx(formulaRange / 2);
-    const apexY = this.ballStartY - metersToPx(formulaMaxHeight);
+    const apexX = this.ballStartX + metersToPx(apex.x);
+    const apexY = this.ballStartY - metersToPx(apex.y);
 
     p.stroke(this.getTheme("apexLine"));
     p.strokeWeight(2);
@@ -217,6 +224,6 @@ export class CoordinateScene extends SimulationScene {
     p.circle(apexX, apexY, 6);
     p.textSize(12);
     p.textAlign(p.CENTER, p.CENTER);
-    p.text(`max height = ${formulaMaxHeight.toFixed(2)} m`, apexX, apexY - 32);
+    p.text(`max height = ${apex.y.toFixed(2)} m`, apexX, apexY - 32);
   }
 }

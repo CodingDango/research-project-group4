@@ -189,9 +189,7 @@ export class SimulationScene {
     );
 
     this.ball.x = this.ballStartX + metersToPx(phys.x);
-    this.ball.y =
-      this.getBallStartY(this.launchSnapshot.initialHeight) -
-      metersToPx(phys.y);
+    this.ball.y = this.ballStartY - metersToPx(phys.y);
     this.ball.vx = metersToPx(phys.vx);
     this.ball.vy = metersToPx(-phys.vy);
 
@@ -281,9 +279,7 @@ export class SimulationScene {
       initialHeight,
     );
     this.ball.x = this.ballStartX + metersToPx(phys.x);
-    this.ball.y =
-      this.getBallStartY(this.launchSnapshot.initialHeight) -
-      metersToPx(phys.y);
+    this.ball.y = this.ballStartY - metersToPx(phys.y);
     this.ball.vx = metersToPx(phys.vx);
     this.ball.vy = metersToPx(-phys.vy);
   }
@@ -362,7 +358,7 @@ export class SimulationScene {
       const pos = getPhysicsAtTime(t, speed, angle, gravity, initialHeight);
       p.vertex(
         this.ballStartX + metersToPx(pos.x),
-        this.getBallStartY(initialHeight) - metersToPx(pos.y),
+        this.ballStartY - metersToPx(pos.y),
       );
     }
     p.endShape();
@@ -388,7 +384,6 @@ export class SimulationScene {
     p.stroke(this.getTheme("ball"));
     p.strokeWeight(3);
 
-    const startY = this.getBallStartY(initialHeight);
     const STEPS = 40;
 
     p.beginShape();
@@ -398,7 +393,7 @@ export class SimulationScene {
 
       p.vertex(
         this.ballStartX + metersToPx(phys.x),
-        startY - metersToPx(phys.y),
+        this.ballStartY - metersToPx(phys.y),
       );
     }
     p.endShape();

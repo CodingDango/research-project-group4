@@ -63,7 +63,7 @@ const VariablePanel = ({
                 <NumberInput
                   id="initial-height"
                   min={0}
-                  max={100}
+                  max={1000}
                   value={physicsState["initialHeight"]}
                   onChange={(v) => setPhysicsState("initialHeight", v)}
                 />
