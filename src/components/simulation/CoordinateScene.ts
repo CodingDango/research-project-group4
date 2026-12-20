@@ -2,7 +2,6 @@ import {
   getPhysicsAtTime,
   calculateFlightTime,
   calculateRange,
-  calculateMaxHeight,
   metersToPx,
   calculateApexTime,
 } from "@/lib/physics";
