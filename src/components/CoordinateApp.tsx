@@ -40,7 +40,7 @@ function CoordinateApp() {
 
   return (
     <div className="absolute inset-0 grid grid-cols-1 grid-rows-[minmax(0,1fr)_35dvh] xl:grid-rows-1 xl:grid-cols-[1fr_3fr]">
-      <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain bg-card border-t xl:border-t-0 xl:border-r">
+      <ScrollArea className="min-h-0 min-w-0 overscroll-contain bg-card border-t xl:border-t-0 xl:border-r">
         <div className="border-b">
           <ControlPanel
             setPhysicsState={setState}
@@ -48,7 +48,7 @@ function CoordinateApp() {
           />
         </div>
         <VariablePanel physicsState={physicsState} setPhysicsState={setState} />
-      </div>
+      </ScrollArea>
 
       <div className="-order-1 xl:order-1 relative flex flex-col min-w-0 min-h-0">
         {/* In flow on mobile (takes its own height), floating overlay from sm up */}
