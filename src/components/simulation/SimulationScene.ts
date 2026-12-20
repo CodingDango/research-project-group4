@@ -230,9 +230,9 @@ export class SimulationScene {
 
     if (state.resetCameraCount !== this.lastResetCameraCount) {
       this.lastResetCameraCount = state.resetCameraCount;
-      this.centerCameraOnBall();
-      this.zoom = 1;
       this.lastZoom = 1;
+      this.zoom = 1;
+      this.centerCameraOnBall();
     }
   }
 
