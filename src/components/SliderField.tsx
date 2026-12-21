@@ -2,11 +2,12 @@ import { Label } from "./ui/label";
 import { Slider } from "./ui/slider";
 import type { PhysicsState, PhysicsStateSetter } from "@/types/types";
 import NumberInput from "./NumberInput";
+import type { ReactNode } from "react";
 
 function SliderField({
   id,
   htmlFor,
-  labelText,
+  labelContent,
   min,
   max,
   physicsKey,
@@ -15,7 +16,7 @@ function SliderField({
 }: {
   id: string;
   htmlFor: string;
-  labelText: string;
+  labelContent: ReactNode;
   min: number;
   max: number;
   physicsKey: keyof PhysicsState;
@@ -29,7 +30,7 @@ function SliderField({
   return (
     <div className="flex flex-col gap-3">
       <div className="w-full flex justify-between">
-        <Label htmlFor={htmlFor}>{labelText}</Label>
+        <Label htmlFor={htmlFor}>{labelContent}</Label>
         <NumberInput
           id={`number-input-${id}`}
           min={min}

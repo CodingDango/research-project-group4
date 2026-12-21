@@ -25,12 +25,14 @@ const VariablePanel = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div
+            className="grid gap-6 grid-cols-[repeat(repeat(auto-fit, minmax(280px, 1fr)))]"
+          >
             <div className="flex flex-col gap-6">
               <SliderField
                 id="speed"
                 htmlFor="speed"
-                labelText="Speed:"
+                labelContent={<span>Speed: <span className="text-muted-foreground">m/s</span></span>}
                 max={200}
                 min={0}
                 physicsKey="speed"
@@ -40,7 +42,7 @@ const VariablePanel = ({
               <SliderField
                 id="launch-angle"
                 htmlFor="launch-angle"
-                labelText="Launch Angle:"
+                labelContent={<span>Launch Angle: <span className="text-muted-foreground">θ</span></span>}
                 max={90}
                 min={0}
                 physicsKey="angle"
@@ -51,7 +53,9 @@ const VariablePanel = ({
 
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="gravity">Gravity:</Label>
+                
+                <Label htmlFor="gravity">Gravity: <span className="text-muted-foreground">m/s^2</span></Label>
+
                 <NumberInput
                   id="gravity"
                   min={0}
@@ -61,7 +65,7 @@ const VariablePanel = ({
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="initial-height">Initial Height:</Label>
+                <Label htmlFor="initial-height">Initial Height: <span className="text-muted-foreground">m</span></Label>
                 <NumberInput
                   id="initial-height"
                   min={0}

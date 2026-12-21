@@ -84,8 +84,8 @@ export class SimulationScene {
   }
 
   public getTheme(key: keyof ThemeColors) {
-    const theme = CONFIG.COLORS[this.currentTheme] ? this.currentTheme : "dark";
-    return CONFIG.COLORS[theme][key];
+    const theme = CONFIG.COORDINATE_COLORS[this.currentTheme] ? this.currentTheme : "dark";
+    return CONFIG.COORDINATE_COLORS[theme][key];
   }
 
   protected snapshot(state: PhysicsState) {

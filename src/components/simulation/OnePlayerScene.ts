@@ -1,7 +1,8 @@
 import { SimulationScene } from "./SimulationScene";
 import type { PhysicsState, PhysicsStatsSetter } from "@/types/types";
-import { metersToPx, calculateRange } from "@/lib/physics";
+import { metersToPx, calculateRange, pxToMeters } from "@/lib/physics";
 import p5 from "p5";
+import { CONFIG } from "@/lib/config";
 
 export interface Challenge {
   targetDistance: number; // in meters, e.g. 50
@@ -16,15 +17,16 @@ export class OnePlayerScene extends SimulationScene {
   public round = 1;
   public stateStatus: "aiming" | "flying" | "hit" | "miss" = "aiming";
   public errorDistance = 0; // in meters (+ for overshoot, - for undershoot)
-
   public currentChallenge!: Challenge;
+
+  public nextCloudX = 0;
+  public clouds: { x: number; y: number }[] = [];
 
   constructor(p: p5, initialState: PhysicsState) {
     super(p, initialState);
     this.initRound();
   }
 
-  // --- OnePInit & P1_Challenge ---
   public initRound() {
     this.reset();
     this.stateStatus = "aiming";
@@ -75,7 +77,7 @@ export class OnePlayerScene extends SimulationScene {
       this.launchSnapshot.speed,
       this.launchSnapshot.angle,
       this.launchSnapshot.gravity,
-      this.launchSnapshot.initialHeight
+      this.launchSnapshot.initialHeight,
     );
 
     // Error = where it landed - target position
@@ -166,5 +168,156 @@ export class OnePlayerScene extends SimulationScene {
       );
     }
     p.pop();
+  }
+  protected override drawBackground(_state: PhysicsState) {
+    const p = this.p;
+    const ctx = p.drawingContext as CanvasRenderingContext2D;
+    const dark = this.currentTheme === "dark";
+    const groundY = this.ballStartY + CONFIG.BALL_RADIUS / 2
+
+    // Visible area in world coordinates (we're inside the camera transform)
+    const ts = this.scale * this.zoom || 1;
+    const left = this.cameraX;
+    const right = left + p.width / ts;
+    const top = this.cameraY;
+    const bottom = top + p.height / ts;
+
+    const pal = dark
+      ? {
+          skyTop: "#070b1f",
+          skyBot: "#1e2a5a",
+          hillFar: "#19224a",
+          hillNear: "#121a3a",
+          ground: "#10201a",
+          stripe: "#17291f",
+          line: "#2f4a3a",
+          text: "#8aa89a",
+          orb: "#e8ecff",
+        }
+      : {
+          skyTop: "#5fb4f5",
+          skyBot: "#e3f4ff",
+          hillFar: "#a5d6ab",
+          hillNear: "#83c28e",
+          ground: "#5aa469",
+          stripe: "#63ad72",
+          line: "#3f7d4c",
+          text: "#ffffff",
+          orb: "#fff3b0",
+        };
+
+    // 1. Sky (gradient is fixed to world altitude, so it darkens as you go up)
+    ctx.save();
+    const grad = ctx.createLinearGradient(0, groundY - 1500, 0, groundY);
+    grad.addColorStop(0, pal.skyTop);
+    grad.addColorStop(1, pal.skyBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(
+      left - 10,
+      Math.min(top, groundY - 1500) - 10,
+      right - left + 20,
+      groundY - Math.min(top, groundY - 1500) + 10,
+    );
+    ctx.restore();
+
+    p.noStroke();
+
+    // 2. Sun / moon, barely moves with the camera
+    const orbX = left + (p.width / ts) * 0.8 - this.cameraX * 0.02;
+    const orbY = groundY - 260;
+    p.fill(pal.orb);
+    p.circle(orbX, orbY, 46);
+
+    // 3. Parallax hills (f = 0: glued to the screen, f = 1: glued to the world)
+    const drawHills = (f: number, base: number, amp: number, color: string) => {
+      p.fill(color);
+      p.beginShape();
+      p.vertex(left - 20, groundY);
+      for (let x = left - 20; x <= right + 20; x += 20) {
+        const s = x - this.cameraX * (1 - f);
+        const y =
+          groundY -
+          base -
+          Math.sin(s * 0.004) * amp -
+          Math.sin(s * 0.011) * amp * 0.35;
+        p.vertex(x, y);
+      }
+      p.vertex(right + 20, groundY);
+      p.endShape(p.CLOSE);
+    };
+    drawHills(0.25, 70, 40, pal.hillFar);
+    drawHills(0.5, 30, 22, pal.hillNear);
+
+    // 4. Clouds (deterministic, so they don't touch p.random's seed)
+    p.fill(dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.85)");
+    const cloudF = 0.35;
+    const spacing = 260;
+    const first =
+      Math.floor((left - this.cameraX * (1 - cloudF)) / spacing) - 1;
+    const last = Math.ceil((right - this.cameraX * (1 - cloudF)) / spacing) + 1;
+    for (let i = first; i <= last; i++) {
+      const cx = i * spacing + this.cameraX * (1 - cloudF);
+      const cy =
+        groundY -
+        170 -
+        (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * 140;
+      p.ellipse(cx, cy, 70, 24);
+      p.ellipse(cx + 22, cy - 8, 44, 22);
+      p.ellipse(cx - 24, cy - 4, 40, 18);
+    }
+
+    // 5. Ground
+    p.fill(pal.ground);
+    p.rect(
+      left - 10,
+      groundY,
+      right - left + 20,
+      Math.max(bottom - groundY, 0) + 10,
+    );
+
+    // 6. Distance markers every 10 m, starting at the launch point
+    const mLeft = Math.max(
+      0,
+      Math.floor(pxToMeters(left - this.ballStartX) / 10) * 10,
+    );
+    const mRight = Math.ceil(pxToMeters(right - this.ballStartX) / 10) * 10;
+
+    p.textAlign(p.CENTER, p.TOP);
+    p.textSize(11);
+    for (let m = mLeft; m <= mRight; m += 10) {
+      const x = this.ballStartX + metersToPx(m);
+      // alternating stripes make speed feel visible while panning
+      if ((m / 10) % 2 === 0) {
+        p.fill(pal.stripe);
+        p.rect(x, groundY, metersToPx(10), Math.max(bottom - groundY, 0) + 10);
+      }
+      p.stroke(pal.line);
+      p.strokeWeight(1);
+      p.textSize(6)
+      p.line(x, groundY, x, groundY + 10);
+      p.noStroke();
+      p.fill(pal.text);
+      p.text(`${m}m`, x, groundY + 14);
+    }
+
+    // Ground edge line
+    p.stroke(pal.line);
+    p.strokeWeight(2);
+    p.line(left - 10, groundY, right + 10, groundY);
+    p.noStroke();
+  }
+
+  protected spawnCloudsUpTo(limit: number) {
+    while (this.nextCloudX < limit) {
+      this.clouds.push({ x: this.nextCloudX, y: this.p.random(-20, 20) });
+      this.nextCloudX += this.p.random(150, 350); // random gap to the next cloud
+    }
+  }
+
+  protected drawCloud(cx: number, cy: number) {
+    this.p.noStroke();
+    this.p.fill(255);
+    this.p.rect(cx - 60, cy, 120, 45, 30); // wide bottom pill
+    this.p.circle(cx, cy, 50); // smaller pill on top
   }
 }

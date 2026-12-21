@@ -6,7 +6,8 @@ export const CONFIG = {
   BALL_RADIUS: 15,
   SIM_SPEED: 4,
   CLOUD_SEED: 6767,
-  PPM: 1.25, // 2 pixels for 1 meter i think
+  PPM: 2, 
+  ONE_PLAYER_PPM: 2,
   DASH_LENGTH: 6,
   DASH_GAP: 4,
   GRID_STEP: 15,
@@ -22,7 +23,7 @@ export const CONFIG = {
     },
   },
 
-  COLORS: {
+  COORDINATE_COLORS: {
     dark: {
       ball: "#df6035",
       ballBorder: "#FFFFFF",
