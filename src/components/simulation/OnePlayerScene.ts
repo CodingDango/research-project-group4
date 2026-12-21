@@ -249,7 +249,7 @@ export class OnePlayerScene extends SimulationScene {
     drawHills(0.5, 30, 22, pal.hillNear);
 
     // 4. Clouds (deterministic, so they don't touch p.random's seed)
-    p.fill(dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.85)");
+    const cloudColor = dark ? "6681FF" : "rgba(255,255,255)";
     const cloudF = 0.35;
     const spacing = 260;
     const first =
@@ -262,7 +262,7 @@ export class OnePlayerScene extends SimulationScene {
         groundY -
         170 -
         (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * 140;
-      this.drawCloud(cx, cy);
+      this.drawCloud(cx, cy, cloudColor);
     }
 
     // 5. Ground
@@ -308,9 +308,9 @@ export class OnePlayerScene extends SimulationScene {
 
 
 
-  protected drawCloud(cx: number, cy: number) {
+  protected drawCloud(cx: number, cy: number, color: string) {
     this.p.noStroke();
-    this.p.fill(255);
+    this.p.fill(color);
     this.p.rect(cx - 60, cy, 120, 45, 30); // wide bottom pill
     this.p.circle(cx, cy, 50); // smaller pill on top
   }
