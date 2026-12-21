@@ -255,15 +255,14 @@ export class OnePlayerScene extends SimulationScene {
     const first =
       Math.floor((left - this.cameraX * (1 - cloudF)) / spacing) - 1;
     const last = Math.ceil((right - this.cameraX * (1 - cloudF)) / spacing) + 1;
+
     for (let i = first; i <= last; i++) {
       const cx = i * spacing + this.cameraX * (1 - cloudF);
       const cy =
         groundY -
         170 -
         (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * 140;
-      p.ellipse(cx, cy, 70, 24);
-      p.ellipse(cx + 22, cy - 8, 44, 22);
-      p.ellipse(cx - 24, cy - 4, 40, 18);
+      this.drawCloud(cx, cy);
     }
 
     // 5. Ground
@@ -307,12 +306,7 @@ export class OnePlayerScene extends SimulationScene {
     p.noStroke();
   }
 
-  protected spawnCloudsUpTo(limit: number) {
-    while (this.nextCloudX < limit) {
-      this.clouds.push({ x: this.nextCloudX, y: this.p.random(-20, 20) });
-      this.nextCloudX += this.p.random(150, 350); // random gap to the next cloud
-    }
-  }
+
 
   protected drawCloud(cx: number, cy: number) {
     this.p.noStroke();
