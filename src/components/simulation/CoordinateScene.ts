@@ -11,6 +11,7 @@ import { CONFIG } from "@/lib/config";
 
 export class CoordinateScene extends SimulationScene {
   protected override drawGameObjects(state: PhysicsState) {
+    this.drawAimingTrajectory(state);
     this.drawVectorArrows(state);
     this.drawApexIndicator(state);
     this.drawRangeIndicator(state);
@@ -73,7 +74,6 @@ export class CoordinateScene extends SimulationScene {
   protected drawFloatingBadge(state: PhysicsState) {
     const p = this.p;
 
-    // 1. Get current values from the active snapshot or state
     const launch = this.hasLaunched ? this.launchSnapshot : state;
     const phys = getPhysicsAtTime(
       this.simTime,
@@ -83,17 +83,15 @@ export class CoordinateScene extends SimulationScene {
       launch.initialHeight,
     );
 
-    const speed = Math.hypot(phys.vx, phys.vy);
-    const speedSign = Math.sign(phys.vy) == 1 ? "" : "-";
-    const label = `x: ${phys.x.toFixed(1)}m y: ${phys.y.toFixed(1)}m`;
-    const speedLabel = `t = ${this.simTime.toFixed(2)}s, v = ${speedSign}${speed.toFixed(1)} m/s`;
+    const topLabel = `x: ${phys.x.toFixed(1)}m  y: ${phys.y.toFixed(1)}m  t: ${this.simTime.toFixed(2)}s`;
+    const bottomLabel = `vx: ${phys.vx.toFixed(1)} m/s  vy: ${phys.vy.toFixed(1)} m/s`;
 
     p.push();
     p.textSize(10);
     p.textAlign(p.CENTER, p.CENTER);
 
     // Position it floating right above this.ball
-    const boxW = Math.max(p.textWidth(label), p.textWidth(speedLabel)) + 14;
+    const boxW = Math.max(p.textWidth(topLabel), p.textWidth(bottomLabel)) + 14;
     const boxH = 30;
     const boxX = this.ball.x;
     const boxY = this.ball.y - CONFIG.BALL_RADIUS - 22;
@@ -107,9 +105,9 @@ export class CoordinateScene extends SimulationScene {
     // Text inside the badge
     p.noStroke();
     p.fill(255);
-    p.text(label, boxX, boxY - 5);
+    p.text(topLabel, boxX, boxY - 6);
     p.fill(this.getTheme("badgeSecondaryText"));
-    p.text(speedLabel, boxX, boxY + 6);
+    p.text(bottomLabel, boxX, boxY + 6);
 
     p.pop();
   }
@@ -142,7 +140,7 @@ export class CoordinateScene extends SimulationScene {
     const dx = (mouse.x - px) ** 2;
     const dy = (mouse.y - py) ** 2;
     const distToMouse = dx + dy;
-    const reach = 144; // 12^2 so about 12 pixels range;
+    const reach = 12^2; // 12^2 so about 12 pixels range;
     const isHovered = distToMouse < reach;
 
     if (

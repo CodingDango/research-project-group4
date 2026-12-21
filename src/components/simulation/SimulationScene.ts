@@ -206,10 +206,8 @@ export class SimulationScene {
     this.setupCamera();
 
     this.drawBackground(state);
-    this.drawAimingTrajectory(state);
     this.drawTrail(state);
     this.drawGameObjects(state);
-
     this.drawBall();
 
     p.pop();
@@ -241,8 +239,8 @@ export class SimulationScene {
     const visibleWorldWidth = this.canvasW / totalScale;
     const visibleWorldHeight = this.canvasH / totalScale;
 
-    this.cameraX = this.ball.x - visibleWorldWidth / 4; // 25% left of the screen
-    this.cameraY = this.ball.y - visibleWorldHeight / 1.5; // value works out near bottom edge;
+    this.cameraX = this.ballStartX - visibleWorldWidth / 4; // 25% left of the screen
+    this.cameraY = this.ballStartY - visibleWorldHeight / 1.5; // value works out near bottom edge;
   }
 
   public updateDimensions(w: number, h: number) {

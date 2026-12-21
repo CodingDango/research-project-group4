@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "./components/providers/theme-provider.tsx";
 import { BrowserRouter, Routes, Route } from "react-router";
 import CoordinateApp from "./components/CoordinateApp.tsx";
-import AppLayout from "./components/Layout.tsx";
+import AppLayout from "./components/layout/Layout.tsx";
 import OnePlayerApp from "./components/OnePlayerApp.tsx";
 
 createRoot(document.getElementById("root")!).render(

@@ -2,8 +2,6 @@ export interface PhysicsState {
   angle: number;
   speed: number;
   gravity: number;
-  bounciness: number;
-  friction: number;
   isPaused: boolean;
   resetBallCount: number;
   launchCount: number;
