@@ -1,38 +1,47 @@
 import p5 from "p5";
 import { useEffect, useRef } from "react";
 import { SimulationScene } from "@/components/simulation/SimulationScene";
-import type {
-  PhysicsMode,
-  PhysicsState,
-  PhysicsStatsSetter,
-} from "@/types/types";
+
 import { useTheme } from "../providers/theme-provider";
 import { resolveTheme } from "@/lib/utils";
 import { OnePlayerScene } from "./OnePlayerScene";
 import { CoordinateScene } from "./CoordinateScene";
+import type { useSimulatorState } from "@/hooks/useSimulatorState";
 
-function PhysicsCanvas({
-  physicsState,
-  physicsMode,
-  setStats,
-}: {
-  physicsState: PhysicsState;
-  physicsMode: PhysicsMode;
-  setStats: PhysicsStatsSetter;
-}) {
+function PhysicsCanvas({ sim }: { sim: ReturnType<typeof useSimulatorState> }) {
   const renderRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef(physicsState);
-  const setStatsRef = useRef(setStats);
+  const stateRef = useRef(sim.physicsState);
+  const setStatsRef = useRef(sim.setPhysicsStats);
   const simulationRef = useRef<SimulationScene>(null);
+  const { physicsMode, setScene, handleResult, challenge } = sim;
   const { theme } = useTheme();
 
-  useEffect(() => {
-    stateRef.current = physicsState;
-  }, [physicsState]);
+  const challengeRef = useRef(challenge);
+  const handleResultRef = useRef(handleResult);
+  const setSceneRef = useRef(setScene);
 
   useEffect(() => {
-    setStatsRef.current = setStats;
-  }, [setStats]);
+    challengeRef.current = challenge;
+    if (simulationRef.current instanceof OnePlayerScene) {
+      simulationRef.current.setChallenge(challenge);
+    }
+  }, [challenge]);
+
+  useEffect(() => {
+    handleResultRef.current = handleResult;
+  }, [handleResult]);
+
+  useEffect(() => {
+    setSceneRef.current = setScene;
+  }, [setScene]);
+
+  useEffect(() => {
+    stateRef.current = sim.physicsState;
+  }, [sim.physicsState]);
+
+  useEffect(() => {
+    setStatsRef.current = sim.setPhysicsStats;
+  }, [sim.setPhysicsStats]);
 
   useEffect(() => {
     simulationRef.current?.setTheme(resolveTheme(theme));
@@ -51,7 +60,12 @@ function PhysicsCanvas({
 
       p.setup = () => {
         if (physicsMode == "1-player") {
-          scene = new OnePlayerScene(p, stateRef.current);
+          const onePlayerScene = new OnePlayerScene(p, stateRef.current);
+          if (challengeRef.current) {
+            onePlayerScene.setChallenge(challengeRef.current);
+          }
+          onePlayerScene.onResult = (res) => handleResultRef.current?.(res);
+          scene = onePlayerScene;
         } else if (physicsMode == "2-player") {
           scene = new OnePlayerScene(p, stateRef.current);
         } else if (physicsMode == "coordinate") {
@@ -59,6 +73,7 @@ function PhysicsCanvas({
         }
 
         simulationRef.current = scene;
+        setSceneRef.current(scene); // Read from ref
 
         const width = container.clientWidth || window.innerWidth;
         const height = container.clientHeight || window.innerHeight;
@@ -77,7 +92,6 @@ function PhysicsCanvas({
 
     const instance = new p5(sketch, container);
 
-    // ResizeObserver watches the actual container div dimensions
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
@@ -93,12 +107,13 @@ function PhysicsCanvas({
     return () => {
       resizeObserver.disconnect();
       instance.remove();
+      setSceneRef.current(null);
+      simulationRef.current = null;
       container.innerHTML = "";
     };
   }, [physicsMode]);
 
   return (
-    // [&>canvas]:block prevents the 4px baseline inline gap
     <div
       ref={renderRef}
       className="w-full h-full select-none touch-none overflow-hidden [&>canvas]:block"

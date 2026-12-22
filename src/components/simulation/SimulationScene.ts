@@ -84,7 +84,9 @@ export class SimulationScene {
   }
 
   public getTheme(key: keyof ThemeColors) {
-    const theme = CONFIG.COORDINATE_COLORS[this.currentTheme] ? this.currentTheme : "dark";
+    const theme = CONFIG.COORDINATE_COLORS[this.currentTheme]
+      ? this.currentTheme
+      : "dark";
     return CONFIG.COORDINATE_COLORS[theme][key];
   }
 
@@ -219,8 +221,6 @@ export class SimulationScene {
   protected drawGameObjects(_state: PhysicsState) {}
 
   protected handleButtons(state: PhysicsState) {
-    this.handleLaunch(state);
-
     if (state.resetBallCount !== this.lastResetBallCount) {
       this.lastResetBallCount = state.resetBallCount;
       this.reset();
@@ -232,6 +232,8 @@ export class SimulationScene {
       this.zoom = 1;
       this.centerCameraOnBall();
     }
+
+    this.handleLaunch(state);
   }
 
   protected centerCameraOnBall() {

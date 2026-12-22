@@ -1,15 +1,13 @@
 import { SimulationScene } from "./SimulationScene";
-import type { PhysicsState, PhysicsStatsSetter } from "@/types/types";
+import type {
+  Challenge,
+  PhysicsState,
+  PhysicsStatsSetter,
+} from "@/types/types";
 import { metersToPx, calculateRange, pxToMeters } from "@/lib/physics";
 import p5 from "p5";
 import { CONFIG } from "@/lib/config";
-
-export interface Challenge {
-  targetDistance: number; // in meters, e.g. 50
-  targetRadius: number; // tolerance, e.g. 2.0 meters
-  lockedType: "angle" | "speed";
-  lockedValue: number; // e.g. 45 degrees or 30 m/s
-}
+import type { MissionResult } from "../MissionCard";
 
 export class OnePlayerScene extends SimulationScene {
   // 1-Player Game State
@@ -17,39 +15,26 @@ export class OnePlayerScene extends SimulationScene {
   public round = 1;
   public stateStatus: "aiming" | "flying" | "hit" | "miss" = "aiming";
   public errorDistance = 0; // in meters (+ for overshoot, - for undershoot)
-  public currentChallenge!: Challenge;
 
-  public nextCloudX = 0;
-  public clouds: { x: number; y: number }[] = [];
+  public challenge: Challenge | null = null;
+  public onResult: ((result: MissionResult) => void) | null = null;
+
+  private hasReported = false; // so we only report once per throw
+  private lastHit: boolean | null = null; // only used to color the target
 
   constructor(p: p5, initialState: PhysicsState) {
     super(p, initialState);
-    this.initRound();
   }
 
-  public initRound() {
-    this.reset();
-    this.stateStatus = "aiming";
-    this.errorDistance = 0;
+  public setChallenge(challenge: Challenge) {
+    this.challenge = challenge;
+    this.lastHit = null;
+  }
 
-    // 1. Pick a random distance between 25m and 85m
-    const targetDistance = Math.round((25 + Math.random() * 60) * 10) / 10;
-
-    // 2. Randomly choose whether Angle or Speed is locked
-    const lockedType = Math.random() > 0.5 ? "angle" : "speed";
-    const lockedValue =
-      lockedType === "angle"
-        ? Math.random() > 0.5
-          ? 45
-          : 30 // standard angles
-        : Math.round(20 + Math.random() * 20); // speed between 20 and 40 m/s
-
-    this.currentChallenge = {
-      targetDistance,
-      targetRadius: 2.0, // ±2 meters tolerance for a hit
-      lockedType,
-      lockedValue,
-    };
+  protected override reset() {
+    super.reset();
+    this.hasReported = false;
+    this.lastHit = null;
   }
 
   // --- P1_Sim & P1_Check ---
@@ -60,67 +45,64 @@ export class OnePlayerScene extends SimulationScene {
   ) {
     super.update(dt, state, setStats);
 
-    // Track when flight starts
-    if (this.isFiring && this.stateStatus === "aiming") {
-      this.stateStatus = "flying";
-    }
+    // Ball has landed: flight is over and we haven't reported it yet
+    const landed =
+      this.hasLaunched &&
+      this.totalFlightTime > 0 &&
+      this.simTime >= this.totalFlightTime;
 
-    // P1_Check: Ball lands when simTime reaches totalFlightTime
-    if (this.stateStatus === "flying" && this.simTime >= this.totalFlightTime) {
-      this.checkImpact();
-    }
-  }
+    if (landed && !this.hasReported && this.challenge) {
+      this.hasReported = true;
 
-  private checkImpact() {
-    // Range achieved by the launch
-    const achievedRange = calculateRange(
-      this.launchSnapshot.speed,
-      this.launchSnapshot.angle,
-      this.launchSnapshot.gravity,
-      this.launchSnapshot.initialHeight,
-    );
+      const range = calculateRange(
+        this.launchSnapshot.speed,
+        this.launchSnapshot.angle,
+        this.launchSnapshot.gravity,
+        this.launchSnapshot.initialHeight,
+      );
+      const error = range - this.challenge.targetDistance;
+      const hit = Math.abs(error) <= this.challenge.targetRadius;
 
-    // Error = where it landed - target position
-    this.errorDistance = achievedRange - this.currentChallenge.targetDistance;
-
-    // P1_Check: Does it hit target within tolerance?
-    if (Math.abs(this.errorDistance) <= this.currentChallenge.targetRadius) {
-      // P1_Win
-      this.stateStatus = "hit";
-      this.score += 100;
-    } else {
-      // P1_Miss
-      this.stateStatus = "miss";
+      this.lastHit = hit;
+      this.onResult?.({ hit, error }); // tell React
     }
   }
 
   // --- RENDER GAME OBJECTS ---
   protected override drawGameObjects(_state: PhysicsState) {
+    if (!this.challenge) return;
     const p = this.p;
 
-    const targetX =
-      this.ballStartX + metersToPx(this.currentChallenge.targetDistance);
-    const targetY = this.ballStartY; // on the ground
-    const radiusPx = metersToPx(this.currentChallenge.targetRadius);
+    const targetX = this.ballStartX + metersToPx(this.challenge.targetDistance);
+    const targetY = this.ballStartY;
+    const radiusPx = metersToPx(this.challenge.targetRadius);
+    const color =
+      this.lastHit === null
+        ? "#38bdf8" // neutral cyan/blue
+        : this.lastHit
+          ? "#22c55e" // green
+          : "#ef4444"; // red
 
-    // 1. Draw Target Bullseye on the Ground
+    const fillColor =
+      this.lastHit === null
+        ? "rgba(56, 189, 248, 0.25)"
+        : this.lastHit
+          ? "rgba(34, 197, 94, 0.4)"
+          : "rgba(239, 68, 68, 0.3)";
+
     p.push();
     p.rectMode(p.CENTER);
 
-    // Outer Target Zone
-    p.fill(
-      this.stateStatus === "hit"
-        ? "rgba(34, 197, 94, 0.4)"
-        : "rgba(239, 68, 68, 0.3)",
-    );
-    p.stroke(this.stateStatus === "hit" ? "#22c55e" : "#ef4444");
+    // target zone
+    p.fill(fillColor);
+    p.stroke(color);
     p.strokeWeight(2);
     p.rect(targetX, targetY, radiusPx * 2, 8, 4);
 
-    // Target Flag / Pole
+    // flag pole + flag
     p.stroke(255);
     p.line(targetX, targetY, targetX, targetY - 45);
-    p.fill(this.stateStatus === "hit" ? "#22c55e" : "#ef4444");
+    p.fill(color);
     p.noStroke();
     p.triangle(
       targetX,
@@ -131,49 +113,24 @@ export class OnePlayerScene extends SimulationScene {
       targetY - 35,
     );
 
-    // Distance Label on Flag
+    // distance label
     p.fill(255);
     p.textSize(12);
     p.textAlign(p.CENTER, p.BOTTOM);
     p.text(
-      `${this.currentChallenge.targetDistance.toFixed(1)}m`,
+      `${this.challenge.targetDistance.toFixed(1)}m`,
       targetX,
       targetY - 50,
     );
 
     p.pop();
-
-    // 2. Draw Result Banner if Ball Landed
-    this.drawResultBanner();
   }
 
-  private drawResultBanner() {
-    const p = this.p;
-    if (this.stateStatus === "aiming" || this.stateStatus === "flying") return;
-
-    p.push();
-    p.textAlign(p.CENTER, p.CENTER);
-    p.textSize(18);
-
-    if (this.stateStatus === "hit") {
-      p.fill("#22c55e");
-      p.text(`🎯 DIRECT HIT! (+100 pts)`, p.width / 2, 70);
-    } else {
-      const direction = this.errorDistance > 0 ? "Overshot" : "Fell Short";
-      p.fill("#ef4444");
-      p.text(
-        `❌ MISSED! ${direction} by ${Math.abs(this.errorDistance).toFixed(1)}m`,
-        p.width / 2,
-        70,
-      );
-    }
-    p.pop();
-  }
   protected override drawBackground(_state: PhysicsState) {
     const p = this.p;
     const ctx = p.drawingContext as CanvasRenderingContext2D;
     const dark = this.currentTheme === "dark";
-    const groundY = this.ballStartY + CONFIG.BALL_RADIUS / 2
+    const groundY = this.ballStartY + CONFIG.BALL_RADIUS / 2;
 
     // Visible area in world coordinates (we're inside the camera transform)
     const ts = this.scale * this.zoom || 1;
@@ -196,7 +153,7 @@ export class OnePlayerScene extends SimulationScene {
         }
       : {
           skyTop: "#5fb4f5",
-          skyBot: "#e3f4ff",
+          skyBot: "#B8E2FF",
           hillFar: "#a5d6ab",
           hillNear: "#83c28e",
           ground: "#5aa469",
@@ -208,15 +165,15 @@ export class OnePlayerScene extends SimulationScene {
 
     // 1. Sky (gradient is fixed to world altitude, so it darkens as you go up)
     ctx.save();
-    const grad = ctx.createLinearGradient(0, groundY - 1500, 0, groundY);
+    const grad = ctx.createLinearGradient(0, groundY - 750, 0, groundY);
     grad.addColorStop(0, pal.skyTop);
     grad.addColorStop(1, pal.skyBot);
     ctx.fillStyle = grad;
     ctx.fillRect(
       left - 10,
-      Math.min(top, groundY - 1500) - 10,
+      Math.min(top, groundY - 750) - 10,
       right - left + 20,
-      groundY - Math.min(top, groundY - 1500) + 10,
+      groundY - Math.min(top, groundY - 750) + 10,
     );
     ctx.restore();
 
@@ -225,8 +182,32 @@ export class OnePlayerScene extends SimulationScene {
     // 2. Sun / moon, barely moves with the camera
     const orbX = left + (p.width / ts) * 0.8 - this.cameraX * 0.02;
     const orbY = groundY - 260;
+    const orbR = 23;
+
     p.fill(pal.orb);
-    p.circle(orbX, orbY, 46);
+    p.circle(orbX, orbY, orbR * 2);
+
+    if (dark) {
+      // Craters: offsets and sizes are fractions of the moon's radius,
+      const craters = [
+        { dx: -0.38, dy: -0.32, r: 0.24 },
+        { dx: 0.32, dy: 0.38, r: 0.19 },
+
+        { dx: 0.42, dy: -0.35, r: 0.14 },
+        { dx: -0.46, dy: 0.28, r: 0.13 },
+
+        { dx: 0.08, dy: 0.05, r: 0.08 },
+        { dx: -0.16, dy: 0.44, r: 0.06 },
+        { dx: 0.22, dy: -0.14, r: 0.05 },
+        { dx: -0.55, dy: -0.05, r: 0.05 },
+      ];
+
+      p.fill("rgba(120, 130, 170, 0.35)");
+      p.noStroke();
+      for (const c of craters) {
+        p.circle(orbX + c.dx * orbR, orbY + c.dy * orbR, c.r * orbR * 2);
+      }
+    }
 
     // 3. Parallax hills (f = 0: glued to the screen, f = 1: glued to the world)
     const drawHills = (f: number, base: number, amp: number, color: string) => {
@@ -248,7 +229,7 @@ export class OnePlayerScene extends SimulationScene {
     drawHills(0.25, 70, 40, pal.hillFar);
     drawHills(0.5, 30, 22, pal.hillNear);
 
-    // 4. Clouds (deterministic, so they don't touch p.random's seed)
+    // 4. Clouds
     const cloudColor = dark ? "6681FF" : "rgba(255,255,255)";
     const cloudF = 0.35;
     const spacing = 260;
@@ -292,7 +273,7 @@ export class OnePlayerScene extends SimulationScene {
       }
       p.stroke(pal.line);
       p.strokeWeight(1);
-      p.textSize(6)
+      p.textSize(6);
       p.line(x, groundY, x, groundY + 10);
       p.noStroke();
       p.fill(pal.text);
@@ -305,8 +286,6 @@ export class OnePlayerScene extends SimulationScene {
     p.line(left - 10, groundY, right + 10, groundY);
     p.noStroke();
   }
-
-
 
   protected drawCloud(cx: number, cy: number, color: string) {
     this.p.noStroke();

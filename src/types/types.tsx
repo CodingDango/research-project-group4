@@ -17,7 +17,9 @@ export interface PhysicsStats {
   velocity: number;
 }
 
-export type PhysicsStatsSetter = React.Dispatch<React.SetStateAction<PhysicsStats>>;
+export type PhysicsStatsSetter = React.Dispatch<
+  React.SetStateAction<PhysicsStats>
+>;
 
 export type PhysicsStateSetter = (
   key: keyof PhysicsState,
@@ -42,9 +44,16 @@ export interface ThemeColors {
   point: string;
 }
 
-export type PhysicsMode = 'coordinate' | '1-player' | '2-player';
+export interface Challenge {
+  targetDistance: number;
+  targetRadius: number;
+  lockedType: "angle" | "speed";
+  lockedValue: number;
+}
 
-export type Theme = 'light' | 'dark';
+export type PhysicsMode = "coordinate" | "1-player" | "2-player";
+
+export type Theme = "light" | "dark";
 
 export interface AppSelectItem {
   label: string;
