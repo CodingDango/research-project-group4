@@ -1,14 +1,15 @@
 import { useSimulatorState } from "@/hooks/useSimulatorState";
-import SimulatorLayout from "./layout/SimulatorLayout";
 import { generateChallenge } from "@/lib/challenge";
-
+import SimulatorLayout from "./layout/SimulatorLayout";
 import MissionCard from "./MissionCard";
 
 function OnePlayerApp() {
   const sim = useSimulatorState("1-player");
 
   const nextRound = () => {
-    sim.setChallenge(generateChallenge());
+    const challenge = generateChallenge();
+    sim.setChallenge(challenge);
+    sim.physicsStateSetter(challenge.lockedType, challenge.lockedValue);
     sim.setResult(null);
     sim.setRound((r) => r + 1);
     sim.physicsStateSetter(

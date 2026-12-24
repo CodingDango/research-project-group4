@@ -51,6 +51,8 @@ export interface Challenge {
   lockedValue: number;
 }
 
+export type PhysicsValueKey = 'speed' | 'gravity' | 'angle';
+
 export type PhysicsMode = "coordinate" | "1-player" | "2-player";
 
 export type Theme = "light" | "dark";

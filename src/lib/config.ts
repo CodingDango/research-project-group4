@@ -3,7 +3,7 @@ import type { ThemeColors } from "@/types/types";
 export const CONFIG = {
   ASPECT: 800 / 500,
   GROUND_Y: 350,
-  BALL_RADIUS: 15,
+  BALL_RADIUS: 12,
   SIM_SPEED: 4,
   CLOUD_SEED: 6767,
   PPM: 2, 

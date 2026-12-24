@@ -5,6 +5,7 @@ import {
   AiOutlineZoomIn as ZoomIn,
   AiOutlineZoomOut as ZoomOut,
 } from "react-icons/ai";
+import { RiResetLeftFill as ResetIcon } from "react-icons/ri";
 
 import { Card, CardContent } from "./ui/card";
 import { CONFIG } from "@/lib/config";
@@ -20,10 +21,14 @@ const ControlPanel = ({
     setPhysicsState("isPaused", !physicsState["isPaused"]);
   };
 
+  const handleReset = () => {
+    setPhysicsState("resetBallCount", physicsState["resetBallCount"] + 1);
+  };
+
   const handleLaunch = () => {
     setPhysicsState("resetBallCount", physicsState["resetBallCount"] + 1);
-    setPhysicsState("launchCount", physicsState["launchCount"] + 1);
     setPhysicsState("isPaused", false);
+    setPhysicsState("launchCount", physicsState["launchCount"] + 1);
   };
 
   const handleResetCamera = () => {
@@ -41,26 +46,30 @@ const ControlPanel = ({
   };
 
   return (
-    <Card className="rounded-none border-0">
+    <Card className="rounded-none border-0 bg-0">
       <CardContent className="flex flex-col gap-4">
         {/* Primary actions */}
         <div className="flex gap-2">
           <Button
-            className="h-12 flex-1 rounded-2xl text-base font-semibold"
+            className="h-12 flex-1 "
             onClick={handleLaunch}
           >
             Launch
           </Button>
           <Button
             variant="secondary"
-            className="h-12 rounded-2xl px-4"
+            className="h-12  px-4"
+            onClick={handleReset}
+          >
+            <ResetIcon />
+          </Button>
+          <Button
+            variant="secondary"
+            className="h-12  px-4"
             onClick={handlePause}
             aria-label={physicsState["isPaused"] ? "Resume" : "Pause"}
           >
             {physicsState["isPaused"] ? <FaPlay /> : <FaPause />}
-            <span className="hidden sm:inline">
-              {physicsState["isPaused"] ? "Resume" : "Pause"}
-            </span>
           </Button>
         </div>
 
@@ -69,7 +78,14 @@ const ControlPanel = ({
           <div className="flex gap-2">
             <Button
               variant="secondary"
-              className="size-12 shrink-0 rounded-2xl p-0"
+              className="h-12 flex-1 "
+              onClick={handleResetCamera}
+            >
+              Reset Camera
+            </Button>
+            <Button
+              variant="secondary"
+              className="h-12 shrink-0  px-4"
               onClick={() => handleZoom("decrease")}
               aria-label="Zoom out"
             >
@@ -77,18 +93,11 @@ const ControlPanel = ({
             </Button>
             <Button
               variant="secondary"
-              className="size-12 shrink-0 rounded-2xl p-0"
+              className="h-12 shrink-0  px-4"
               onClick={() => handleZoom("increase")}
               aria-label="Zoom in"
             >
               <ZoomIn />
-            </Button>
-            <Button
-              variant="secondary"
-              className="h-12 flex-1 rounded-2xl"
-              onClick={handleResetCamera}
-            >
-              Reset Camera
             </Button>
           </div>
         </div>

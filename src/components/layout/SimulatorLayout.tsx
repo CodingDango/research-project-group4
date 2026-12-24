@@ -18,17 +18,15 @@ export default function SimulatorLayout({
   return (
     <div className="absolute inset-0 grid grid-cols-1 grid-rows-[minmax(0,1fr)_35dvh] xl:grid-rows-1 xl:grid-cols-[1fr_3fr]">
       <div className="overflow-y-auto min-h-0 min-w-0 overscroll-contain bg-card border-t xl:border-t-0 xl:border-r scrollbar-thin [scrollbar-color:var(--border)_transparent]">
+        {missionCard && <div className="border-b">{missionCard}</div>}
         <div className="border-b">
           <ControlPanel
             setPhysicsState={physicsStateSetter}
             physicsState={physicsState}
           />
         </div>
-        {missionCard}
-        <VariablePanel
-          physicsState={physicsState}
-          setPhysicsState={physicsStateSetter}
-        />
+
+        <VariablePanel sim={sim} />
       </div>
 
       <div className="-order-1 xl:order-1 relative flex flex-col min-w-0 min-h-0">

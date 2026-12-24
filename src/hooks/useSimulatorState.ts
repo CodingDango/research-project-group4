@@ -1,28 +1,20 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   type PhysicsStats,
   type PhysicsState,
   type PhysicsStateSetter,
   type PhysicsMode,
+  type PhysicsValueKey,
 } from "../types/types";
 import type { SimulationScene } from "@/components/simulation/SimulationScene";
-import type { MissionResult } from "@/components/MissionCard";
+import type { MissionResult } from "@/lib/challenge";
 import { generateChallenge } from "@/lib/challenge";
 
 export function useSimulatorState(mode: PhysicsMode) {
-  const [physicsState, _setPhysicsState] = useState<PhysicsState>({
-    angle: 45,
-    speed: 60,
-    gravity: 9.8,
-    isPaused: false,
-    resetBallCount: 0,
-    launchCount: 0,
-    resetCameraCount: 0,
-    zoom: 1,
-    initialHeight: 0,
-  });
-
+  // shared
+  const [physicsMode, setPhysicsMode] = useState<PhysicsMode>(mode);
+  const [scene, setScene] = useState<SimulationScene | null>(null);
   const [physicsStats, setPhysicsStats] = useState<PhysicsStats>({
     velocity: 0,
     airTime: 0,
@@ -30,25 +22,51 @@ export function useSimulatorState(mode: PhysicsMode) {
     maxHeight: 0,
   });
 
-  const [physicsMode, setPhysicsMode] = useState<PhysicsMode>(mode);
-
-  const [scene, setScene] = useState<SimulationScene | null>(null);
-
-  const physicsStateSetter: PhysicsStateSetter = (key, value) => {
-    _setPhysicsState((prev) => ({ ...prev, [key]: value }));
-  };
-
-  // for 1 player
+  // 1 player state
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [challenge, setChallenge] = useState(generateChallenge);
   const [result, setResult] = useState<MissionResult | null>(null);
 
+  const [physicsState, _setPhysicsState] = useState<PhysicsState>({
+    angle: 45,
+    speed: 30,
+    gravity: 9.8,
+    isPaused: false,
+    resetBallCount: 0,
+    launchCount: 0,
+    resetCameraCount: 0,
+    zoom: 1,
+    initialHeight: 0,
+    [challenge.lockedType]: challenge.lockedValue,
+  });
+
+  // for 1 player locking values
+  const lockedKeys = useMemo(
+    () => new Set<PhysicsValueKey>(["gravity", challenge.lockedType]),
+    [challenge],
+  );
+
+  // setters
+  const physicsStateSetter: PhysicsStateSetter = (key, value) => {
+    _setPhysicsState((prev) => ({ ...prev, [key]: value }));
+  };
+
   const handleResult = (res: MissionResult) => {
     setResult(res);
-    if (res.hit) {
-      setScore((s) => s + 100);
-    }
+    if (res.hit) setScore((s) => s + 100);
+  };
+
+  const startNextRound = () => {
+    const next = generateChallenge();
+    setChallenge(next);
+    setResult(null);
+    setRound((r) => r + 1);
+    _setPhysicsState((prev) => ({
+      ...prev,
+      [next.lockedType]: next.lockedValue,
+      resetBallCount: prev.resetBallCount + 1,
+    }));
   };
 
   return {
@@ -61,13 +79,14 @@ export function useSimulatorState(mode: PhysicsMode) {
     physicsMode,
     setPhysicsMode,
     round,
-    setRound,
     score,
-    setScore,
     challenge,
-    setChallenge,
     result,
     setResult,
     handleResult,
+    lockedKeys,
+    startNextRound,
+    setChallenge,
+    setRound,
   };
 }

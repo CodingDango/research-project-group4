@@ -7,7 +7,7 @@ import type {
 import { metersToPx, calculateRange, pxToMeters } from "@/lib/physics";
 import p5 from "p5";
 import { CONFIG } from "@/lib/config";
-import type { MissionResult } from "../MissionCard";
+import type { MissionResult } from "@/lib/challenge";
 
 export class OnePlayerScene extends SimulationScene {
   // 1-Player Game State
@@ -71,57 +71,63 @@ export class OnePlayerScene extends SimulationScene {
   // --- RENDER GAME OBJECTS ---
   protected override drawGameObjects(_state: PhysicsState) {
     if (!this.challenge) return;
+
     const p = this.p;
 
+    const groundY = CONFIG.GROUND_Y;
     const targetX = this.ballStartX + metersToPx(this.challenge.targetDistance);
-    const targetY = this.ballStartY;
     const radiusPx = metersToPx(this.challenge.targetRadius);
-    const color =
-      this.lastHit === null
-        ? "#38bdf8" // neutral cyan/blue
-        : this.lastHit
-          ? "#22c55e" // green
-          : "#ef4444"; // red
 
+    const color =
+      this.lastHit === null ? "#38bdf8" : this.lastHit ? "#22c55e" : "#ef4444";
     const fillColor =
       this.lastHit === null
-        ? "rgba(56, 189, 248, 0.25)"
+        ? "rgba(56, 189, 248, 0.35)"
         : this.lastHit
-          ? "rgba(34, 197, 94, 0.4)"
-          : "rgba(239, 68, 68, 0.3)";
+          ? "rgba(34, 197, 94, 0.5)"
+          : "rgba(239, 68, 68, 0.45)";
+
+    const poleH = 52;
+    const poleW = 3;
 
     p.push();
-    p.rectMode(p.CENTER);
+    p.rectMode(p.CORNER);
 
-    // target zone
+    // 2. Pole: starts exactly at the ground line
+    p.stroke("rgba(0, 0, 0, 0.35)");
+    p.strokeWeight(1);
+    p.fill("#f1f5f9");
+    p.rect(targetX - poleW / 2, groundY - poleH, poleW, poleH);
+
+    // 3. Flag: flat pennant attached to the top of the pole
+    p.fill(color);
+    p.stroke("rgba(0, 0, 0, 0.25)");
+    p.triangle(
+      targetX + poleW / 2,
+      groundY - poleH,
+      targetX + poleW / 2,
+      groundY - poleH + 22,
+      targetX + 26,
+      groundY - poleH + 11,
+    );
+
+    // 4. Distance label, with a thin outline so it reads on any background
+    p.textAlign(p.CENTER, p.BOTTOM);
+    p.textSize(12);
+    p.stroke("rgba(0, 0, 0)");
+    p.strokeWeight(2);
+    p.fill(255);
+    p.text(
+      `${this.challenge.targetDistance.toFixed(1)} m`,
+      targetX + 3,
+      groundY - poleH - 6,
+    );
+
+    // 1. Target zone: one flat rounded bar, top edge on the ground line
     p.fill(fillColor);
     p.stroke(color);
     p.strokeWeight(2);
-    p.rect(targetX, targetY, radiusPx * 2, 8, 4);
-
-    // flag pole + flag
-    p.stroke(255);
-    p.line(targetX, targetY, targetX, targetY - 45);
-    p.fill(color);
-    p.noStroke();
-    p.triangle(
-      targetX,
-      targetY - 45,
-      targetX,
-      targetY - 25,
-      targetX + 20,
-      targetY - 35,
-    );
-
-    // distance label
-    p.fill(255);
-    p.textSize(12);
-    p.textAlign(p.CENTER, p.BOTTOM);
-    p.text(
-      `${this.challenge.targetDistance.toFixed(1)}m`,
-      targetX,
-      targetY - 50,
-    );
+    p.rect(targetX - radiusPx, groundY - 8, radiusPx * 2, 8, 6, 6, 0, 0);
 
     p.pop();
   }

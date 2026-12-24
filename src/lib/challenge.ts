@@ -1,7 +1,14 @@
+import type { PhysicsValueKey } from "@/types/types";
+
+export interface MissionResult {
+  hit: boolean;
+  error: number; // meters, + overshoot, - undershoot
+}
+
 export interface Challenge {
   targetDistance: number;
   targetRadius: number;
-  lockedType: "angle" | "speed";
+  lockedType: PhysicsValueKey;
   lockedValue: number;
 }
 

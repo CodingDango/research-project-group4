@@ -7,12 +7,14 @@ function NumberInput({
   max,
   onChange,
   className = "w-13 bg-secondary rounded-lg text-center",
+  disabled = false,
 }: {
   id: string;
   className?: string;
   value: number;
   min: number;
   max: number;
+  disabled?: boolean;
   onChange?: (v: number) => void;
 }) {
   return (
@@ -23,6 +25,7 @@ function NumberInput({
       value={String(value)}
       min={min}
       max={max}
+      disabled={disabled}
       onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
         e.target.select();
       }}

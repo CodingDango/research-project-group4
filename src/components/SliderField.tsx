@@ -3,6 +3,7 @@ import { Slider } from "./ui/slider";
 import type { PhysicsState, PhysicsStateSetter } from "@/types/types";
 import NumberInput from "./NumberInput";
 import type { ReactNode } from "react";
+import { cn } from "cn";
 
 function SliderField({
   id,
@@ -13,6 +14,7 @@ function SliderField({
   physicsKey,
   physicsState,
   setState,
+  disabled = false,
 }: {
   id: string;
   htmlFor: string;
@@ -22,13 +24,14 @@ function SliderField({
   physicsKey: keyof PhysicsState;
   physicsState: PhysicsState;
   setState: PhysicsStateSetter;
+  disabled?: boolean;
 }) {
   const value: number = Number.isFinite(physicsState[physicsKey])
     ? (physicsState[physicsKey] as number)
     : 0;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", disabled && "opacity-60")}>
       <div className="w-full flex justify-between">
         <Label htmlFor={htmlFor}>{labelContent}</Label>
         <NumberInput
@@ -36,6 +39,7 @@ function SliderField({
           min={min}
           max={max}
           value={value}
+          disabled={disabled}
           onChange={(v) => setState(physicsKey, v)}
         />
       </div>
@@ -45,6 +49,7 @@ function SliderField({
         max={max}
         step={1}
         value={[value]}
+        disabled={disabled}
         onValueChange={(values) => {
           const newValue = Array.isArray(values) ? values[0] : values;
           setState(physicsKey, newValue);
