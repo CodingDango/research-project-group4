@@ -44,14 +44,7 @@ export interface ThemeColors {
   point: string;
 }
 
-export interface Challenge {
-  targetDistance: number;
-  targetRadius: number;
-  lockedType: "angle" | "speed";
-  lockedValue: number;
-}
-
-export type PhysicsValueKey = 'speed' | 'gravity' | 'angle';
+export type PhysicsValueKey = 'speed' | 'gravity' | 'angle' | 'initialHeight';
 
 export type PhysicsMode = "coordinate" | "1-player" | "2-player";
 

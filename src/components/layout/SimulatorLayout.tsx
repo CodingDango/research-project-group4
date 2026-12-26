@@ -36,7 +36,7 @@ export default function SimulatorLayout({
           </div>
         )}
 
-        <div className="relative flex-1 min-h-0 min-w-0 overflow-hidden touch-none">
+        <div className="relative flex-1 min-h-0 min-w-0 overflow-hidden">
           <div className="absolute inset-0">
             <CanvasStage sim={sim} />
           </div>

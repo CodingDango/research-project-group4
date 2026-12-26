@@ -1,4 +1,5 @@
 import type { PhysicsValueKey } from "@/types/types";
+import { randInt } from "./utils";
 
 export interface MissionResult {
   hit: boolean;
@@ -12,26 +13,31 @@ export interface Challenge {
   lockedValue: number;
 }
 
+const G = 9.8;
+const MAX_SPEED = 80; 
+
 export function generateChallenge(): Challenge {
-  const lockedType = Math.random() > 0.5 ? "angle" : "speed";
-  const g = 9.8;
+  const lockedType: Challenge["lockedType"] =
+    Math.random() > 0.5 ? "angle" : "speed";
 
   let lockedValue: number;
-  let targetDistance: number;
+  let maxRange: number; 
 
   if (lockedType === "speed") {
-    // Pick speed between 25 and 40 m/s
-    lockedValue = Math.round(25 + Math.random() * 15);
-    const maxRange = (lockedValue * lockedValue) / g;
-    // Target is between 40% and 85% of max possible range so it's always reachable
-    targetDistance =
-      Math.round(maxRange * (0.4 + Math.random() * 0.45) * 10) / 10;
+    lockedValue = randInt(20, MAX_SPEED); // m/s
+    maxRange = (lockedValue * lockedValue) / G; 
   } else {
-    // Lock angle to either 30° or 45°
-    lockedValue = Math.random() > 0.5 ? 45 : 30;
-    // Set a reasonable distance (30m to 70m) reachable with normal launch speeds
-    targetDistance = Math.round((30 + Math.random() * 40) * 10) / 10;
+    lockedValue = Math.round(randInt(15, 75) / 5) * 5; // degrees, 5° steps
+    const sin2 = Math.sin((2 * lockedValue * Math.PI) / 180);
+    maxRange = (MAX_SPEED * MAX_SPEED * sin2) / G;
   }
 
-  return { targetDistance, targetRadius: 2.0, lockedType, lockedValue };
+  // Target is 25% to 85% of what's reachable, so it's always solvable
+  const targetDistance =
+    Math.round(maxRange * (0.25 + Math.random() * 0.6) * 10) / 10;
+
+  // Bigger tolerance for farther targets, at least 2 m
+  const targetRadius = Math.max(2, Math.round(targetDistance * 0.04 * 10) / 10);
+
+  return { targetDistance, targetRadius, lockedType, lockedValue };
 }

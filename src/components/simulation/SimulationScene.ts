@@ -45,6 +45,8 @@ export class SimulationScene {
   protected isScrubbingBall = false;
   protected lastTouchX = 0;
   protected lastTouchY = 0;
+  protected pointerOnCanvas = false;
+  private canvasEl: HTMLCanvasElement | null = null;
 
   // Ball State
   protected ball = {
@@ -97,6 +99,29 @@ export class SimulationScene {
       gravity: state.gravity,
       initialHeight: state.initialHeight,
     };
+  }
+
+  private onPointerDown = () => {
+    this.pointerOnCanvas = true;
+    console.log("pointer down on canvas");
+  };
+  private onPointerUp = () => {
+    this.pointerOnCanvas = false;
+    console.log("pointer not on canvas");
+  };
+
+  public attachPointerListeners(canvas: HTMLCanvasElement) {
+    console.log("attaching to", canvas);
+    this.canvasEl = canvas;
+    canvas.addEventListener("pointerdown", this.onPointerDown);
+    window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("pointercancel", this.onPointerUp);
+  }
+
+  public destroy() {
+    this.canvasEl?.removeEventListener("pointerdown", this.onPointerDown);
+    window.removeEventListener("pointerup", this.onPointerUp);
+    window.removeEventListener("pointercancel", this.onPointerUp);
   }
 
   protected handleLaunch(state: PhysicsState) {
@@ -292,7 +317,7 @@ export class SimulationScene {
   protected handleCanvasTouch() {
     const p = this.p;
 
-    if (!p.mouseIsPressed) {
+    if (!p.mouseIsPressed || !this.pointerOnCanvas) {
       this.isDragging = false;
       this.isScrubbingBall = false;
       return;

@@ -11,7 +11,6 @@ const VariablePanel = ({
   sim: ReturnType<typeof useSimulatorState>;
 }): JSX.Element => {
   const { physicsState, physicsStateSetter, lockedKeys } = sim;
-  console.log(lockedKeys);
 
   return (
     <Card className="rounded-none border-0 bg-0">
@@ -68,7 +67,7 @@ const VariablePanel = ({
                 </Label>
 
                 <NumberInput
-                  disabled={lockedKeys.has("angle")}
+                  disabled={lockedKeys.has("gravity")}
                   id="gravity"
                   min={0}
                   max={100}
@@ -82,6 +81,7 @@ const VariablePanel = ({
                   <span className="text-muted-foreground">m</span>
                 </Label>
                 <NumberInput
+                  disabled={lockedKeys.has("initialHeight")}
                   id="initial-height"
                   min={0}
                   max={1000}

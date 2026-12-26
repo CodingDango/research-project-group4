@@ -42,10 +42,13 @@ export function useSimulatorState(mode: PhysicsMode) {
   });
 
   // for 1 player locking values
-  const lockedKeys = useMemo(
-    () => new Set<PhysicsValueKey>(["gravity", challenge.lockedType]),
-    [challenge],
-  );
+  const lockedKeys = useMemo(() => {
+    const set =
+      physicsMode == "1-player"
+        ? new Set<PhysicsValueKey>(["gravity", "initialHeight", challenge.lockedType])
+        : new Set();
+    return set;
+  }, [challenge, physicsMode]);
 
   // setters
   const physicsStateSetter: PhysicsStateSetter = (key, value) => {

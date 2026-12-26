@@ -9,7 +9,7 @@ const AppHeader = () => {
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2 text-center">
           <img src={Logo} className="inline-block h-6" />
-          <h1>Logoipsum</h1>
+          <h1>Locoism</h1>
         </div>
 
         <div className="flex gap-4 items-center">

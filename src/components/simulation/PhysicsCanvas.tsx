@@ -79,8 +79,10 @@ function PhysicsCanvas({ sim }: { sim: ReturnType<typeof useSimulatorState> }) {
         const height = container.clientHeight || window.innerHeight;
 
         const { w, h } = scene.updateDimensions(width, height);
-        p.createCanvas(w, h);
+        const cnv = p.createCanvas(w, h);
         p.angleMode(p.DEGREES);
+
+        scene.attachPointerListeners(cnv.elt as HTMLCanvasElement);
       };
 
       p.draw = () => {
@@ -116,7 +118,7 @@ function PhysicsCanvas({ sim }: { sim: ReturnType<typeof useSimulatorState> }) {
   return (
     <div
       ref={renderRef}
-      className="w-full h-full select-none touch-none overflow-hidden [&>canvas]:block"
+      className="w-full h-full overflow-hidden [&>canvas]:block"
     />
   );
 }

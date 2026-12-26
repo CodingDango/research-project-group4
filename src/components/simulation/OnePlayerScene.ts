@@ -1,9 +1,6 @@
 import { SimulationScene } from "./SimulationScene";
-import type {
-  Challenge,
-  PhysicsState,
-  PhysicsStatsSetter,
-} from "@/types/types";
+import type { PhysicsState, PhysicsStatsSetter } from "@/types/types";
+import type { Challenge } from "@/lib/challenge";
 import { metersToPx, calculateRange, pxToMeters } from "@/lib/physics";
 import p5 from "p5";
 import { CONFIG } from "@/lib/config";
@@ -14,13 +11,13 @@ export class OnePlayerScene extends SimulationScene {
   public score = 0;
   public round = 1;
   public stateStatus: "aiming" | "flying" | "hit" | "miss" = "aiming";
-  public errorDistance = 0; // in meters (+ for overshoot, - for undershoot)
+  public errorDistance = 0;
 
   public challenge: Challenge | null = null;
   public onResult: ((result: MissionResult) => void) | null = null;
 
-  private hasReported = false; // so we only report once per throw
-  private lastHit: boolean | null = null; // only used to color the target
+  private hasReported = false;
+  private lastHit: boolean | null = null;
 
   constructor(p: p5, initialState: PhysicsState) {
     super(p, initialState);
@@ -76,8 +73,7 @@ export class OnePlayerScene extends SimulationScene {
 
     const groundY = CONFIG.GROUND_Y;
     const targetX = this.ballStartX + metersToPx(this.challenge.targetDistance);
-    const radiusPx = metersToPx(this.challenge.targetRadius);
-
+    
     const color =
       this.lastHit === null ? "#38bdf8" : this.lastHit ? "#22c55e" : "#ef4444";
     const fillColor =
@@ -92,6 +88,13 @@ export class OnePlayerScene extends SimulationScene {
 
     p.push();
     p.rectMode(p.CORNER);
+
+    // 1. Target zone: one flat rounded bar, top edge on the ground line
+    const barW = 12; // fixed width in pixels
+
+    p.noStroke();
+    p.fill(fillColor);
+    p.rect(targetX - barW / 2, groundY - 6, barW, 6, 4, 4, 0, 0);
 
     // 2. Pole: starts exactly at the ground line
     p.stroke("rgba(0, 0, 0, 0.35)");
@@ -122,12 +125,6 @@ export class OnePlayerScene extends SimulationScene {
       targetX + 3,
       groundY - poleH - 6,
     );
-
-    // 1. Target zone: one flat rounded bar, top edge on the ground line
-    p.fill(fillColor);
-    p.stroke(color);
-    p.strokeWeight(2);
-    p.rect(targetX - radiusPx, groundY - 8, radiusPx * 2, 8, 6, 6, 0, 0);
 
     p.pop();
   }
